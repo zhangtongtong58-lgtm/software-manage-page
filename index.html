@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-o-theme="e.light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上游软件支持信息管理系统 · 设计 DEMO</title>
+<!-- ============================================================
+  上游软件支持信息管理系统 · 体验设计 DEMO（单文件自包含）
+  形态：单文件 HTML（OpenDesign 设计系统路由 · 设计原型）
+  覆盖：鲲鹏兼容性看板 / 鲲鹏性能看板（新增）/ 昇腾兼容性看板 + 全套弹框
+  需求基准：PRD v1.1（R-001 ~ R-073）
+  说明：所有颜色经 :root 语义 token 引用；数据为硬编码演示数据，零外部依赖。
+============================================================ -->
+<style>
+/* ========== 设计 token（OpenDesign 语义 token；品牌蓝与等级色按现有系统截图采样校准，见 decisions.md） ========== */
+:root{
+  --o-color-primary1:#0B82E4;
+  --o-color-primary2:#3D9BEB;
+  --o-color-primary3:#0368C7;
+  --o-color-primary4:#9CCDF4;
+  --o-color-primary1-light:#E3F1FD;
+  --o-color-link1:#1B66C9;
+  --o-color-link2:#4A90DE;
+  --o-color-success1:#0CA868;
+  --o-color-success1-light:#E0F5EA;
+  --o-color-warning1:#EE7B1D;
+  --o-color-warning1-light:#FDEFDF;
+  --o-color-danger1:#D9463F;
+  --o-color-danger1-light:#FCE9E8;
+  --o-color-fill1:#F5F6F8;
+  --o-color-fill2:#FFFFFF;
+  --o-color-fill3:#F2F4F8;
+  --o-color-fill4:#F7F8FA;
+  --o-color-info1:#212226;
+  --o-color-info2:rgba(33,34,38,.8);
+  --o-color-info3:rgba(33,34,38,.62);
+  --o-color-info4:rgba(33,34,38,.42);
+  --o-color-control1:rgba(31,36,49,.16);
+  --o-color-control2:#0B82E4;
+  --o-color-control3:#D8DBE2;
+  --o-color-control4:rgba(31,36,49,.08);
+  --o-color-mask1:rgba(17,20,28,.5);
+  /* 等级语义色（鲲鹏/昇腾两域共用，采样自现有系统，映射见 decisions.md） */
+  --grade-a:#03B5A5; --grade-a-light:#DFF6F3; --grade-a-text:#07796E;
+  --grade-b:#8F79F2; --grade-b-light:#EFEBFE; --grade-b-text:#6A4FD1;
+  --grade-c:#058DF0; --grade-c-light:#E1F1FE; --grade-c-text:#0B66B8;
+  --grade-d:#EA5D4C; --grade-d-light:#FDE9E7; --grade-d-text:#C2402F;
+  /* 性能看板领域分布饼图十色 */
+  --pie-1:#03B5A5; --pie-2:#058DF0; --pie-3:#8F79F2; --pie-4:#00A7B3; --pie-5:#F08A1D;
+  --pie-6:#4CAF6E; --pie-7:#E05A9C; --pie-8:#6C7CF0; --pie-9:#D9A514; --pie-10:#97A3B8;
+  /* 圆角 / 阴影（胶囊控件按组件规范用固定 100px 造型） */
+  --o-radius-s:6px; --o-radius-m:12px; --o-radius-l:16px; --radius-pill:100px;
+  --o-shadow-1:0 2px 8px rgba(23,36,61,.06);
+  --o-shadow-2:0 4px 16px rgba(23,36,61,.12);
+  --o-shadow-3:0 12px 40px rgba(23,36,61,.16);
+  /* 字号 / 行高（设计宽度 1440 档） */
+  --o-font_size-display3:32px; --o-line_height-display3:40px;
+  --o-font_size-h3:18px;       --o-line_height-h3:26px;
+  --o-font_size-h4:16px;       --o-line_height-h4:24px;
+  --o-font_size-text1:14px;    --o-line_height-text1:22px;
+  --o-font_size-tip1:12px;     --o-line_height-tip1:18px;
+  --o-font_size-tip2:12px;     --o-line_height-tip2:18px;
+  /* 间距 */
+  --o-gap-1:4px; --o-gap-2:8px; --o-gap-3:12px; --o-gap-4:16px; --o-gap-5:24px; --o-gap-6:32px;
+  --header-grad:linear-gradient(90deg,#0B82E4 0%,#0573E2 55%,#0057E5 100%);
+  --font-family:"HarmonyOS Sans SC","HarmonyOS Sans","PingFang SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+/* ========== 基础 ========== */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font-family);font-size:var(--o-font_size-text1);line-height:var(--o-line_height-text1);color:var(--o-color-info1);background:var(--o-color-fill1);min-width:1200px}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit;font-size:inherit}
+input,select{font-family:inherit;font-size:inherit;color:var(--o-color-info1)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--o-color-primary1);outline-offset:1px}
+::placeholder{color:var(--o-color-info4)}
+svg{display:block}
+/* ========== 顶部导航栏（R-001/R-002/R-003/R-062） ========== */
+.app-header{height:64px;background:var(--header-grad);position:sticky;top:0;z-index:120;color:#fff}
+.app-header__inner{max-width:1488px;margin:0 auto;padding:0 24px;height:100%;display:flex;align-items:center;gap:var(--o-gap-6)}
+.app-header__title{font-size:var(--o-font_size-h4);line-height:var(--o-line_height-h4);font-weight:600;letter-spacing:.5px}
+.app-nav{display:flex;align-items:center;height:100%;margin-left:var(--o-gap-5)}
+.nav-dom{position:relative;height:100%;display:flex;align-items:center}
+.nav-dom__label{display:flex;align-items:center;gap:4px;color:rgba(255,255,255,.85);font-size:var(--o-font_size-h4);padding:0 2px;height:100%;position:relative}
+.nav-dom__label:hover{color:#fff}
+.nav-dom__label .chev{transition:transform var(--o-duration,0.2s) ease}
+.nav-dom.open .nav-dom__label .chev{transform:rotate(180deg)}
+.nav-dom.active .nav-dom__label{color:#fff;font-weight:600}
+.nav-dom.active .nav-dom__label::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:3px;border-radius:2px;background:#fff}
+.nav-dropdown{position:absolute;top:calc(100% - 6px);left:50%;transform:translateX(-50%);background:var(--o-color-fill2);border-radius:var(--o-radius-s);box-shadow:var(--o-shadow-2);padding:6px;min-width:152px;display:none;z-index:130}
+.nav-dom.open .nav-dropdown{display:block}
+.nav-dropdown button{display:flex;width:100%;text-align:left;padding:9px 12px;border-radius:4px;color:var(--o-color-info2);font-size:var(--o-font_size-text1);white-space:nowrap}
+.nav-dropdown button:hover{background:var(--o-color-fill4);color:var(--o-color-info1)}
+.nav-dropdown button.current{background:var(--o-color-primary1-light);color:var(--o-color-primary3);font-weight:600}
+.app-header__spacer{flex:1}
+.app-user{position:relative}
+.app-user__btn{display:flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:var(--o-font_size-text1);padding:6px 4px;border-radius:4px}
+.app-user__btn:hover{color:#fff}
+.user-dropdown{position:absolute;right:0;top:calc(100% + 6px);background:var(--o-color-fill2);border-radius:var(--o-radius-s);box-shadow:var(--o-shadow-2);padding:6px;min-width:136px;display:none;z-index:130}
+.app-user.open .user-dropdown{display:block}
+.user-dropdown button{display:block;width:100%;text-align:center;padding:9px 12px;border-radius:4px;color:var(--o-color-info2);white-space:nowrap}
+.user-dropdown button:hover{background:var(--o-color-fill4);color:var(--o-color-info1)}
+/* ========== 页面骨架 ========== */
+.page{display:none;max-width:1488px;margin:0 auto;padding:var(--o-gap-6) 24px var(--o-gap-8)}
+.page.current{display:block}
+.section-title{font-size:var(--o-font_size-h3);line-height:var(--o-line_height-h3);font-weight:600;color:var(--o-color-info1);margin:var(--o-gap-6) 0 var(--o-gap-4)}
+/* ========== 统计卡片（R-004/R-005/R-007/R-008/R-063/R-064） ========== */
+.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-gap-6)}
+.stat-card{background:var(--o-color-fill2);border-radius:var(--o-radius-m);box-shadow:var(--o-shadow-1);padding:var(--o-gap-5) var(--o-gap-6) var(--o-gap-5);position:relative;overflow:hidden}
+.stat-card::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:160px;background:radial-gradient(closest-side,rgba(11,130,228,.10),rgba(11,130,228,0));transform:rotate(-12deg);pointer-events:none}
+.stat-card__head{display:flex;align-items:baseline;gap:var(--o-gap-2);margin-bottom:var(--o-gap-4)}
+.stat-card__title{font-size:var(--o-font_size-h4);line-height:var(--o-line_height-h4);font-weight:600}
+.stat-card__sub{font-size:var(--o-font_size-tip1);line-height:var(--o-line_height-tip1);color:var(--o-color-info3)}
+.donut-row{display:flex;align-items:center;gap:var(--o-gap-6)}
+.donut-box{position:relative;flex:none}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.donut-center__num{font-size:var(--o-font_size-display3);line-height:var(--o-line_height-display3);font-weight:600;color:var(--o-color-info1)}
+.donut-center__label{font-size:var(--o-font_size-tip2);line-height:var(--o-line_height-tip2);color:var(--o-color-info3)}
+.legend{display:flex;flex-direction:column;gap:var(--o-gap-3);min-width:190px}
+.legend__item{display:flex;align-items:center;gap:var(--o-gap-2);font-size:var(--o-font_size-text1);color:var(--o-color-info2);cursor:default}
+.legend__item b{margin-left:auto;font-weight:600;color:var(--o-color-info1)}
+.legend__item b .unit{font-weight:400;color:var(--o-color-info3);margin-left:2px}
+.legend__item.hover{background:var(--o-color-fill4);border-radius:4px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+/* 环形图分段 hover 描边 */
+.donut-seg{cursor:pointer;transition:opacity .15s ease}
+.donut-seg.dim{opacity:.35}
+.donut-seg.selected{filter:drop-shadow(0 0 3px rgba(11,130,228,.55))}
+/* ========== 列表卡片 / 工具栏（R-013/R-035/R-036/R-037） ========== */
+.list-card{background:var(--o-color-fill2);border-radius:var(--o-radius-m);box-shadow:var(--o-shadow-1);padding:var(--o-gap-5) var(--o-gap-5) var(--o-gap-4)}
+.toolbar{display:flex;align-items:center;gap:var(--o-gap-3);margin-bottom:var(--o-gap-4)}
+.toolbar__count{color:var(--o-color-info3);font-size:var(--o-font_size-text1)}
+.toolbar__spacer{flex:1}
+/* ========== 按钮（OButton 映射：胶囊造型） ========== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--radius-pill);font-size:var(--o-font_size-text1);line-height:var(--o-line_height-text1);padding:7px 18px;transition:all .15s ease;white-space:nowrap}
+.btn--outline{border:1px solid var(--o-color-control1);color:var(--o-color-info2);background:var(--o-color-fill2)}
+.btn--outline:hover:not(:disabled){border-color:var(--o-color-primary1);color:var(--o-color-primary1)}
+.btn--outline:disabled{color:var(--o-color-info4);border-color:var(--o-color-control4);cursor:not-allowed;background:var(--o-color-fill4)}
+.btn--solid{background:var(--o-color-info1);color:#fff}
+.btn--solid:hover{background:#000}
+.btn--text{color:var(--o-color-info3);padding:7px 10px}
+.btn--text:hover{color:var(--o-color-info1)}
+.btn--primary-text{color:var(--o-color-link1)}
+.btn--primary-text:hover{color:var(--o-color-primary3)}
+.olink{color:var(--o-color-link1);cursor:pointer;font-size:var(--o-font_size-text1)}
+.olink:hover{color:var(--o-color-primary3);text-decoration:underline}
+.olink--disabled{color:var(--o-color-info4);cursor:not-allowed;text-decoration:none}
+.olink + .olink{margin-left:var(--o-gap-4)}
+.spin{animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ========== 数据表格（ODataTable 映射） ========== */
+.o-table{width:100%;border-collapse:collapse}
+.o-table th{font-size:var(--o-font_size-text1);font-weight:400;color:var(--o-color-info2);text-align:left;background:var(--o-color-fill3);padding:11px 12px;white-space:nowrap}
+.o-table td{padding:13px 12px;border-bottom:1px solid var(--o-color-control4);color:var(--o-color-info2);font-size:var(--o-font_size-text1);vertical-align:middle}
+.o-table tbody tr.main-row:hover{background:var(--o-color-fill4)}
+.o-table tbody tr.main-row.expanded{background:var(--o-color-fill4)}
+.o-table .col-check{width:44px;text-align:center}
+.o-table .col-op{white-space:nowrap}
+.o-table .num{font-variant-numeric:tabular-nums}
+.th-sort{display:inline-flex;align-items:center;gap:4px;position:relative}
+.th-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;color:var(--o-color-info3);cursor:pointer;vertical-align:middle}
+.th-icon:hover{background:var(--o-color-control4);color:var(--o-color-info1)}
+.th-icon.active{color:var(--o-color-primary1)}
+/* 复选框 */
+.ck{appearance:none;width:16px;height:16px;border:1px solid var(--o-color-control1);border-radius:3px;background:var(--o-color-fill2);cursor:pointer;position:relative;vertical-align:middle;flex:none}
+.ck:hover{border-color:var(--o-color-primary1)}
+.ck:checked{background:var(--o-color-primary1);border-color:var(--o-color-primary1)}
+.ck:checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ck:indeterminate{background:var(--o-color-primary1);border-color:var(--o-color-primary1)}
+.ck:indeterminate::after{content:"";position:absolute;left:3px;top:6.5px;width:8px;height:2px;background:#fff}
+/* 展开箭头 */
+.exp-btn{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:var(--o-color-info3)}
+.exp-btn:hover{background:var(--o-color-control4);color:var(--o-color-info1)}
+.exp-btn svg{transition:transform .2s ease}
+tr.expanded .exp-btn svg{transform:rotate(90deg)}
+/* ========== 标签（OTag 映射：胶囊 + 等级语义色） ========== */
+.tag{display:inline-flex;align-items:center;border-radius:var(--radius-pill);padding:2px 10px;font-size:var(--o-font_size-tip1);line-height:18px;white-space:nowrap}
+.tag + .tag{margin-left:var(--o-gap-2)}
+.tag--a{background:var(--grade-a-light);color:var(--grade-a-text)}
+.tag--b{background:var(--grade-b-light);color:var(--grade-b-text)}
+.tag--c{background:var(--grade-c-light);color:var(--grade-c-text)}
+.tag--d{background:var(--grade-d-light);color:var(--grade-d-text)}
+.tag--info{background:var(--o-color-primary1-light);color:var(--o-color-primary3)}
+.tag--success{background:var(--o-color-success1-light);color:#0A7A4C}
+.tag--warning{background:var(--o-color-warning1-light);color:#B35A0A}
+.tag--danger{background:var(--o-color-danger1-light);color:var(--o-color-danger1)}
+.tag--neutral{background:var(--o-color-fill3);color:var(--o-color-info3)}
+.tag--pending{background:#DFF3F1;color:#0B7C6E}
+/* 状态圆点指示器（组件与交互规则 2.19：裸圆点 + 文本；不达标文本同步红色） */
+.status-ind{display:inline-flex;align-items:center;gap:8px}
+.status-ind .dot{width:8px;height:8px}
+.status-ind--success .dot{background:var(--o-color-success1)}
+.status-ind--danger{color:var(--o-color-danger1)}
+.status-ind--danger .dot{background:var(--o-color-danger1)}
+/* 环形图中心（点击恢复全部筛选；外层穿透、内层按钮可点） */
+.donut-center.clickable{cursor:default}
+.donut-center__btn{pointer-events:auto;cursor:pointer;padding:10px 14px;border-radius:var(--o-radius-s);display:flex;flex-direction:column;align-items:center}
+.donut-center__num{font-size:var(--o-font_size-display3);line-height:var(--o-line_height-display3);font-weight:600;color:var(--o-color-info1)}
+.donut-center__label{font-size:var(--o-font_size-tip2);line-height:var(--o-line_height-tip2);color:var(--o-color-info3)}
+.donut-center__btn:hover .donut-center__num{color:var(--o-color-primary1)}
+.donut-center__btn:focus-visible{outline:2px solid var(--o-color-primary1)}
+/* 导出下拉 */
+.export-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:140;background:var(--o-color-fill2);border-radius:var(--o-radius-s);box-shadow:var(--o-shadow-2);padding:6px;min-width:180px}
+.export-menu .fp-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:4px;cursor:pointer;color:var(--o-color-info2);white-space:nowrap;justify-content:space-between}
+.export-menu .fp-item:hover{background:var(--o-color-fill4)}
+.export-menu .fp-item.disabled{color:var(--o-color-info4);cursor:not-allowed}
+.export-menu .fp-item.disabled:hover{background:none}
+.export-menu .fp-item .sub{font-size:var(--o-font_size-tip2);color:var(--o-color-info4)}
+/* 对比目标（位于「软件列表」标题行右侧） */
+.title-row{display:flex;align-items:center;gap:var(--o-gap-4);margin:var(--o-gap-6) 0 var(--o-gap-4)}
+.title-row .section-title{margin:0}
+.compare-bar{display:flex;align-items:center;gap:var(--o-gap-3);flex-wrap:wrap}
+.compare-bar .lbl{color:var(--o-color-info3);display:inline-flex;align-items:center;gap:6px}
+.compare-bar .vs{color:var(--o-color-info3);font-weight:600;font-size:var(--o-font_size-tip1);letter-spacing:.5px}
+/* 日期选择器（ODatePicker 形态：输入框 + 日历下拉面板） */
+.dp-wrap{position:relative;display:inline-flex}
+.dp-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:150;background:var(--o-color-fill2);border-radius:var(--o-radius-s);box-shadow:var(--o-shadow-2);padding:var(--o-gap-3);width:248px}
+.dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--o-gap-2)}
+.dp-head b{font-size:var(--o-font_size-text1)}
+.dp-nav{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:var(--o-color-info3);cursor:pointer}
+.dp-nav:hover{background:var(--o-color-fill3);color:var(--o-color-info1)}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dp-grid .wd{font-size:var(--o-font_size-tip2);color:var(--o-color-info4);padding:4px 0}
+.dp-grid .day{height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:var(--o-font_size-tip1);color:var(--o-color-info2);cursor:pointer}
+.dp-grid .day:hover{background:var(--o-color-fill3)}
+.dp-grid .day.dim{color:var(--o-color-info4)}
+.dp-grid .day.sel{background:var(--o-color-primary1);color:#fff;font-weight:600}
+.dp-foot{display:flex;justify-content:flex-end;margin-top:var(--o-gap-2);border-top:1px solid var(--o-color-control4);padding-top:var(--o-gap-2)}
+/* ========== 行展开子表（R-019 ~ R-031） ========== */
+tr.sub-row > td{padding:0;background:var(--o-color-fill4);border-bottom:1px solid var(--o-color-control4)}
+.subwrap{padding:var(--o-gap-4) var(--o-gap-4) var(--o-gap-4) 48px}
+.sub-toolbar{display:flex;align-items:center;gap:var(--o-gap-4);flex-wrap:wrap;margin-bottom:var(--o-gap-3)}
+.ver-group{display:flex;align-items:center;gap:var(--o-gap-2)}
+.ver-pill{padding:4px 12px;border-radius:4px;font-size:var(--o-font_size-tip1);background:var(--o-color-fill3);color:var(--o-color-info2);border:1px solid transparent}
+.ver-pill:hover{color:var(--o-color-info1)}
+.ver-pill.active{background:var(--o-color-fill2);border-color:var(--o-color-primary1);color:var(--o-color-primary1);font-weight:600}
+.ver-more{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:var(--o-color-info3)}
+.ver-more:hover{background:var(--o-color-control4)}
+.radio-group{display:flex;align-items:center;gap:var(--o-gap-4)}
+.radio{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--o-color-info2)}
+.radio input{accent-color:var(--o-color-primary1);width:15px;height:15px;cursor:pointer}
+.sub-meta{margin-left:auto;display:flex;align-items:center;gap:var(--o-gap-2);color:var(--o-color-info3);font-size:var(--o-font_size-tip1);flex-wrap:wrap}
+.sub-meta .sep{width:1px;height:14px;background:var(--o-color-control3);margin:0 4px}
+.sub-meta .lbl{color:var(--o-color-info3)}
+.hint-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--o-color-info4);color:var(--o-color-info4);font-size:11px;font-style:normal;cursor:help;flex:none}
+.sub-table{width:100%;border-collapse:collapse;background:var(--o-color-fill2)}
+.sub-table th{font-size:var(--o-font_size-tip1);font-weight:400;color:var(--o-color-info3);text-align:left;background:var(--o-color-fill3);padding:9px 12px;white-space:nowrap}
+.sub-table td{padding:11px 12px;border-bottom:1px solid var(--o-color-control4);font-size:var(--o-font_size-text1);color:var(--o-color-info2);vertical-align:top}
+.sub-table tr.cat-row{cursor:pointer}
+.sub-table tr.cat-row:hover{background:var(--o-color-fill4)}
+.sub-table tr.cat-row td{font-weight:600;color:var(--o-color-info1)}
+.sub-table tr.cat-row td.st-fail{color:var(--o-color-danger1)}
+.sub-table td.st-fail{color:var(--o-color-danger1)}
+.sub-table .child-name{padding-left:40px}
+.sub-table .st-fail{color:var(--o-color-danger1)}
+.src-link{color:var(--o-color-link1);cursor:pointer}
+.src-link:hover{text-decoration:underline}
+/* 骨架屏（R-061） */
+.skeleton{padding:var(--o-gap-2) 0}
+.skel{height:14px;border-radius:4px;background:linear-gradient(90deg,#ECEDF1 25%,#F5F6F8 45%,#ECEDF1 65%);background-size:200% 100%;animation:shimmer 1.2s infinite;margin-bottom:14px}
+@keyframes shimmer{to{background-position:-200% 0}}
+/* ========== 表头筛选面板（组件与交互规则 2.15：ODropdown 组合） ========== */
+.filter-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:140;background:var(--o-color-fill2);border-radius:var(--o-radius-s);box-shadow:var(--o-shadow-2);padding:var(--o-gap-3);min-width:160px;max-height:320px;overflow:auto}
+.filter-panel .fp-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:4px;cursor:pointer;color:var(--o-color-info2);white-space:nowrap}
+.filter-panel .fp-item:hover{background:var(--o-color-fill4)}
+.filter-panel .fp-item.selected{background:var(--o-color-primary1-light);color:var(--o-color-primary3)}
+.filter-panel .fp-group{font-weight:600;color:var(--o-color-info1);padding:6px 8px 2px;font-size:var(--o-font_size-tip1)}
+.filter-panel .fp-footer{display:flex;justify-content:center;gap:var(--o-gap-4);border-top:1px solid var(--o-color-control4);margin-top:var(--o-gap-2);padding-top:var(--o-gap-2)}
+.search-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:140;background:var(--o-color-fill2);border-radius:var(--o-radius-s);box-shadow:var(--o-shadow-2);padding:var(--o-gap-3);width:240px}
+.search-panel .row{display:flex;gap:var(--o-gap-2);align-items:center}
+.search-panel .fp-footer{display:flex;justify-content:flex-end;gap:var(--o-gap-3);margin-top:var(--o-gap-2)}
+/* ========== 输入框（OInput 映射） ========== */
+.o-input{display:flex;align-items:center;gap:6px;border:1px solid var(--o-color-control1);border-radius:var(--o-radius-s);background:var(--o-color-fill2);padding:0 10px;height:34px;transition:border-color .15s}
+.o-input:focus-within{border-color:var(--o-color-primary1)}
+.o-input input{border:none;outline:none;flex:1;height:100%;background:transparent;font-size:var(--o-font_size-text1)}
+.o-input svg{color:var(--o-color-info4);flex:none}
+.o-input--block{width:100%}
+.o-select{position:relative;display:inline-flex;align-items:center;border:1px solid var(--o-color-control1);border-radius:var(--o-radius-s);background:var(--o-color-fill2);height:34px;padding:0 28px 0 10px;cursor:pointer;font-size:var(--o-font_size-text1);color:var(--o-color-info2);white-space:nowrap}
+.o-select:hover{border-color:var(--o-color-primary1)}
+.o-select::after{content:"";position:absolute;right:10px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--o-color-info3);border-bottom:1.5px solid var(--o-color-info3);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+/* ========== 分页器（OPagination 映射） ========== */
+.pagination{display:flex;align-items:center;justify-content:flex-end;gap:var(--o-gap-2);padding-top:var(--o-gap-4);color:var(--o-color-info3);font-size:var(--o-font_size-text1)}
+.pagination .pg-total{margin-right:var(--o-gap-2)}
+.pg-btn{min-width:28px;height:28px;padding:0 6px;border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;color:var(--o-color-info2);font-size:var(--o-font_size-text1)}
+.pg-btn:hover{background:var(--o-color-fill3)}
+.pg-btn.current{background:var(--o-color-primary1);color:#fff;font-weight:600}
+.pg-btn:disabled{color:var(--o-color-info4);cursor:not-allowed;background:none}
+.pg-ellipsis{color:var(--o-color-info4);padding:0 2px}
+.pg-jump{display:flex;align-items:center;gap:6px;margin-left:var(--o-gap-3)}
+.pg-jump input{width:44px;height:28px;border:1px solid var(--o-color-control1);border-radius:var(--o-radius-s);text-align:center}
+/* ========== 全局消息条（OMessage 映射，R-033/R-034） ========== */
+.msgbar{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:10px;align-items:center}
+.msg{display:flex;align-items:center;gap:10px;background:var(--o-color-fill2);box-shadow:var(--o-shadow-2);border-radius:var(--o-radius-s);padding:11px 14px;min-width:360px;max-width:720px;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.msg__icon{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.msg--success .msg__icon{background:var(--o-color-success1)}
+.msg--danger .msg__icon{background:var(--o-color-danger1)}
+.msg__text{font-size:var(--o-font_size-text1);color:var(--o-color-info1)}
+.msg__close{margin-left:auto;color:var(--o-color-info4);width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.msg__close:hover{background:var(--o-color-fill3);color:var(--o-color-info1)}
+/* ========== 轻提示（OToast 映射） ========== */
+.toast{position:fixed;right:24px;bottom:24px;z-index:300;background:var(--o-color-fill2);box-shadow:var(--o-shadow-2);border-radius:var(--o-radius-s);padding:10px 14px;color:var(--o-color-info2);font-size:var(--o-font_size-text1);animation:msgIn .25s ease}
+/* ========== 弹框（ODialog 映射） ========== */
+.dlg-mask{position:fixed;inset:0;background:var(--o-color-mask1);z-index:200;display:none;align-items:center;justify-content:center;overflow:auto;padding:24px 16px}
+.dlg-mask.open{display:flex}
+.dlg{background:var(--o-color-fill2);border-radius:var(--o-radius-m);box-shadow:var(--o-shadow-3);width:640px;max-width:96vw;animation:dlgIn .22s ease;max-height:88vh;display:flex;flex-direction:column}
+.dlg__body{overflow:auto}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.dlg__head{position:relative;padding:20px 24px 0;text-align:center;flex:none}
+.dlg__title{font-size:var(--o-font_size-h4);line-height:var(--o-line_height-h4);font-weight:600}
+.dlg__close{position:absolute;right:16px;top:16px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:var(--o-color-info3)}
+.dlg__close:hover{background:var(--o-color-fill3);color:var(--o-color-info1)}
+.dlg__body{padding:var(--o-gap-4) 24px}
+.dlg__foot{display:flex;justify-content:center;gap:var(--o-gap-3);padding:var(--o-gap-2) 24px var(--o-gap-5);flex:none}
+.dlg--wide{width:880px}
+.dlg--full{width:1020px}
+/* 弹框内区块（软件编辑等） */
+.f-section{margin-bottom:var(--o-gap-4)}
+.f-section__title{font-weight:600;color:var(--o-color-info1);margin-bottom:var(--o-gap-2)}
+.banner{display:flex;align-items:flex-start;gap:8px;background:var(--o-color-warning1-light);border-radius:4px;padding:9px 12px;font-size:var(--o-font_size-tip1);line-height:var(--o-line_height-tip1);color:var(--o-color-info2);margin-bottom:var(--o-gap-2)}
+.banner svg{flex:none;margin-top:2px;color:var(--o-color-warning1)}
+.entry-row{display:flex;gap:var(--o-gap-2);align-items:center}
+.entry-row .o-input{flex:1}
+.chip-list{display:flex;flex-direction:column;gap:var(--o-gap-2);margin-bottom:var(--o-gap-2)}
+.chip{display:flex;align-items:center;gap:8px;background:var(--o-color-fill4);border-radius:var(--o-radius-s);padding:8px 12px;font-size:var(--o-font_size-text1);color:var(--o-color-info2)}
+.chip__text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .icon-btn{color:var(--o-color-info4)}
+.chip .icon-btn:hover{color:var(--o-color-danger1)}
+.chip .icon-btn.star{color:var(--o-color-warning1)}
+.chip .icon-btn.star.off{color:var(--o-color-info4)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:4px;cursor:pointer;color:var(--o-color-info4);flex:none}
+.icon-btn:hover{background:var(--o-color-control4);color:var(--o-color-info1)}
+/* Switch（OSwitch 映射） */
+.switch{position:relative;width:40px;height:22px;border-radius:11px;background:var(--o-color-control3);cursor:pointer;transition:background .2s;flex:none}
+.switch::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.switch.on{background:var(--o-color-info1)}
+.switch.on::after{left:20px}
+/* 版本编辑来源行 */
+.src-row{display:flex;align-items:center;gap:var(--o-gap-3);background:var(--o-color-fill4);border-radius:var(--o-radius-s);padding:9px 12px;margin-bottom:var(--o-gap-2)}
+.src-row .url{flex:1;min-width:0;color:var(--o-color-link1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.src-row .url:hover{text-decoration:underline}
+.src-row .rd-group{display:flex;gap:var(--o-gap-3);flex:none}
+/* 只读表格（链接来源 / 操作日志 / 通知历史 / 校验结果） */
+.read-table{width:100%;border-collapse:collapse}
+.read-table th{font-size:var(--o-font_size-tip1);font-weight:400;color:var(--o-color-info3);text-align:left;background:var(--o-color-fill3);padding:9px 12px;white-space:nowrap}
+.read-table td{padding:10px 12px;border-bottom:1px solid var(--o-color-control4);font-size:var(--o-font_size-text1);color:var(--o-color-info2)}
+.read-table .url{color:var(--o-color-link1);text-decoration:underline;cursor:pointer;word-break:break-all}
+.result-tag{display:inline-flex;align-items:center;border-radius:var(--radius-pill);padding:1px 10px;font-size:var(--o-font_size-tip2);line-height:18px}
+.result-tag--success{background:var(--o-color-success1-light);color:#0A7A4C}
+.result-tag--danger{background:var(--o-color-danger1-light);color:var(--o-color-danger1)}
+.result-tag--info{background:var(--o-color-primary1-light);color:var(--o-color-primary3)}
+.result-tag--neutral{background:var(--o-color-fill3);color:var(--o-color-info3)}
+/* 校验结果弹框 */
+.verify-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-gap-4)}
+.verify-card{border:1px solid var(--o-color-control4);border-radius:var(--o-radius-s);padding:var(--o-gap-4);text-align:center}
+.verify-card__title{font-weight:600;margin-bottom:var(--o-gap-3)}
+.verify-card__rate{margin-top:var(--o-gap-3);font-size:var(--o-font_size-tip1);color:var(--o-color-info3)}
+.verify-card__rate b{font-size:20px;color:var(--o-color-info1);margin:0 4px}
+.type-table{width:100%;border-collapse:collapse;margin-top:var(--o-gap-2)}
+.type-table th{background:var(--o-color-fill3);padding:9px 12px;text-align:left;font-weight:400;color:var(--o-color-info3);font-size:var(--o-font_size-tip1)}
+.type-table td{padding:10px 12px;border-bottom:1px solid var(--o-color-control4);font-size:var(--o-font_size-text1)}
+.sum-block{background:var(--o-color-fill4);border-radius:var(--o-radius-s);padding:var(--o-gap-4);margin-top:var(--o-gap-3)}
+.sum-block h4{font-size:var(--o-font_size-text1);margin-bottom:var(--o-gap-2)}
+.sum-block ol{padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--o-color-info2);font-size:var(--o-font_size-tip1);line-height:var(--o-line_height-tip1)}
+/* ========== 性能看板（R-063 ~ R-073） ========== */
+.perf-toolbar{display:flex;align-items:center;gap:var(--o-gap-3);margin:var(--o-gap-4) 0 var(--o-gap-3);flex-wrap:wrap}
+.perf-toolbar .lbl{color:var(--o-color-info3)}
+.sort-ind{display:inline-block;min-width:13px;color:var(--o-color-info4);font-size:10px;vertical-align:middle}
+.sort-ind.on{color:var(--o-color-primary1)}
+.num-pos{color:var(--o-color-success1);font-weight:600}
+.num-neg{color:var(--o-color-danger1);font-weight:600}
+.num-empty{color:var(--o-color-info4)}
+.ro-field{background:var(--o-color-fill4);border-radius:var(--o-radius-s);padding:9px 12px;color:var(--o-color-info2);margin-bottom:var(--o-gap-2);display:flex;gap:8px}
+.ro-field .k{color:var(--o-color-info3);flex:none;width:120px}
+/* ========== 图例两列（性能看板饼图） ========== */
+.pie-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;min-width:220px}
+.pie-legend .legend__item{font-size:var(--o-font_size-tip1)}
+/* ========== 气泡（OPopover 映射） ========== */
+.pop{position:fixed;z-index:320;background:var(--o-color-fill2);box-shadow:var(--o-shadow-2);border-radius:var(--o-radius-s);padding:8px 12px;font-size:var(--o-font_size-tip1);color:var(--o-color-info2);display:none;align-items:center;gap:8px;white-space:nowrap}
+.pop.open{display:flex}
+/* ========== 工具类 ========== */
+.muted{color:var(--o-color-info3)}
+.small{font-size:var(--o-font_size-tip1);line-height:var(--o-line_height-tip1)}
+.mt8{margin-top:var(--o-gap-2)}.mt16{margin-top:var(--o-gap-4)}.mt24{margin-top:var(--o-gap-5)}
+.flex{display:flex;align-items:center;gap:var(--o-gap-2)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<!-- 全局消息条（R-033/R-034） -->
+<div class="msgbar" id="msgBar" aria-live="polite"></div>
+
+<!-- ========== 顶部导航栏：系统名 + 鲲鹏(下拉) + 昇腾 + 用户菜单 ========== -->
+<header class="app-header">
+  <div class="app-header__inner">
+    <span class="app-header__title">上游软件支持信息管理系统</span>
+    <!-- 交互：鲲鹏域标签为下拉菜单（R-062），含兼容性看板 / 性能看板两个子页入口；点击昇腾直接切换域（R-002） -->
+    <nav class="app-nav" aria-label="域切换">
+      <div class="nav-dom" id="navKp">
+        <button class="nav-dom__label" id="tabKp" aria-haspopup="true">鲲鹏
+          <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="nav-dropdown" id="menuKp">
+          <button data-goto="kp-compat">兼容性看板</button>
+          <button data-goto="kp-perf">性能看板</button>
+        </div>
+      </div>
+      <div class="nav-dom" id="navAsc">
+        <button class="nav-dom__label" id="tabAsc">昇腾</button>
+      </div>
+    </nav>
+    <div class="app-header__spacer"></div>
+    <!-- 交互：点击用户名展开下拉菜单（R-003），五个入口 -->
+    <div class="app-user" id="appUser">
+      <button class="app-user__btn" id="userBtn" aria-haspopup="true">ztt
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="user-dropdown" id="userMenu">
+        <button data-dlg="log">操作日志</button>
+        <button data-dlg="notify">通知历史</button>
+        <button data-dlg="verify">校验结果</button>
+        <button data-dlg="maintainer">维护者管理</button>
+        <button id="logoutBtn">退出登录</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ========== 页面 1：鲲鹏 · 兼容性看板（默认页，R-004 ~ R-037） ========== -->
+  <section class="page" id="page-kp-compat" aria-label="鲲鹏兼容性看板">
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-card__head"><span class="stat-card__title">组织级软件支持等级分布</span><span class="stat-card__sub" id="kpOrgSub"></span></div>
+        <div class="donut-row"><div class="donut-box" id="kpOrgDonut"></div><div class="legend" id="kpOrgLegend"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__head"><span class="stat-card__title">仓库级软件支持等级分布</span><span class="stat-card__sub" id="kpRepoSub"></span></div>
+        <div class="donut-row"><div class="donut-box" id="kpRepoDonut"></div><div class="legend" id="kpRepoLegend"></div></div>
+      </div>
+    </div>
+    <h2 class="section-title">软件列表</h2>
+    <div class="list-card">
+      <div class="toolbar">
+        <span class="toolbar__count" id="kpCount">已勾选 0 条</span>
+        <div class="toolbar__spacer"></div>
+        <!-- 交互：批量采集（R-035，勾选后可用）；导出为下拉（导出选中 / 全部导出，R-037）；维护者管理已移至导航用户菜单（R-003） -->
+        <button class="btn btn--outline" id="kpBatchCollect" disabled>批量采集</button>
+        <span style="position:relative"><button class="btn btn--outline" id="kpExportBtn">导出
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>
+      </div>
+      <table class="o-table" id="kpTable">
+        <thead>
+          <tr>
+            <th class="col-check"><input type="checkbox" class="ck" id="kpCheckAll" aria-label="全选当前页"></th>
+            <th style="width:36px"></th>
+            <th>
+              <span class="th-sort">软件名
+                <!-- 交互：点击搜索图标弹出搜索面板（R-012） -->
+                <span class="th-icon" id="kpSearchBtn" role="button" tabindex="0" aria-label="搜索软件名">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6.2" cy="6.2" r="4.4" stroke="currentColor" stroke-width="1.3"/><path d="M9.6 9.6L12.6 12.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </span>
+              </span>
+            </th>
+            <th>最新版本</th>
+            <th>
+              <span class="th-sort">当前等级
+                <!-- 交互：点击漏斗图标弹出等级多选筛选面板（R-012） -->
+                <span class="th-icon" id="kpGradeBtn" role="button" tabindex="0" aria-label="筛选当前等级">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1.5 2h11L8.6 7.2v4.1L5.4 13V7.2L1.5 2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                </span>
+              </span>
+            </th>
+            <th>OS</th>
+            <th>硬件</th>
+            <th>最近评估时间</th>
+            <th class="col-op">操作</th>
+          </tr>
+        </thead>
+        <tbody id="kpTbody"></tbody>
+      </table>
+      <div class="pagination" id="kpPager"></div>
+    </div>
+  </section>
+
+  <!-- ========== 页面 2：鲲鹏 · 性能看板（新增页，R-063 ~ R-073） ========== -->
+  <section class="page" id="page-kp-perf" aria-label="鲲鹏性能看板">
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-card__head"><span class="stat-card__title">领域内软件数量分布</span><span class="stat-card__sub" id="pfDomainSub"></span></div>
+        <div class="donut-row"><div class="donut-box" id="pfDomainPie"></div><div class="pie-legend" id="pfDomainLegend"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__head"><span class="stat-card__title">核心 / 非核心软件数量</span><span class="stat-card__sub" id="pfCoreSub"></span></div>
+        <div class="donut-row"><div class="donut-box" id="pfCorePie"></div><div class="legend" id="pfCoreLegend"></div></div>
+      </div>
+    </div>
+    <div class="title-row">
+      <h2 class="section-title">软件列表</h2>
+      <!-- 交互：对比目标筛选器（R-072，P1）×2，单选对比机型；两者之间为 VS.；切换后对应基线列数值与着色即时刷新 -->
+      <div class="compare-bar">
+        <span class="lbl">对比目标 <i class="hint-icon" id="cmpHint" role="button" tabindex="0" aria-label="对比目标说明">?</i></span>
+        <span class="o-select" id="cmpSel1" role="button" tabindex="0"></span>
+        <span class="vs">VS.</span>
+        <span class="o-select" id="cmpSel2" role="button" tabindex="0"></span>
+      </div>
+    </div>
+    <div class="list-card">
+      <table class="o-table" id="pfTable">
+        <thead>
+          <tr>
+            <th>
+              <span class="th-sort">核心
+                <!-- 交互：核心列单选筛选（R-066），点击即生效 -->
+                <span class="th-icon" id="pfCoreBtn" role="button" tabindex="0" aria-label="筛选核心">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1.5 2h11L8.6 7.2v4.1L5.4 13V7.2L1.5 2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                </span>
+              </span>
+            </th>
+            <th>
+              <span class="th-sort">领域
+                <!-- 交互：领域列多选筛选（R-067），勾选后点「筛选」生效 -->
+                <span class="th-icon" id="pfDomainBtn" role="button" tabindex="0" aria-label="筛选领域">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1.5 2h11L8.6 7.2v4.1L5.4 13V7.2L1.5 2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                </span>
+              </span>
+            </th>
+            <th>
+              <span class="th-sort">开源软件名称
+                <!-- 交互：名称列搜索（R-068） -->
+                <span class="th-icon" id="pfSearchBtn" role="button" tabindex="0" aria-label="搜索软件名称">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6.2" cy="6.2" r="4.4" stroke="currentColor" stroke-width="1.3"/><path d="M9.6 9.6L12.6 12.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </span>
+              </span>
+            </th>
+            <th>版本号</th>
+            <th>测试规格</th>
+            <th>BenchMark</th>
+            <th><span class="th-sort" id="pfSortBase" role="button" tabindex="0" aria-label="按开箱基线 Base 排序">开箱基线 Base <span class="sort-ind" data-for="base" aria-hidden="true"></span></span></th>
+            <th><span class="th-sort" id="pfSortOpt" role="button" tabindex="0" aria-label="按开箱基线 Optimized 排序">开箱基线 Optimized <span class="sort-ind" data-for="opt" aria-hidden="true"></span></span></th>
+            <th>检测时间</th>
+            <th class="col-op">操作</th>
+          </tr>
+        </thead>
+        <tbody id="pfTbody"></tbody>
+      </table>
+      <div class="pagination" id="pfPager"></div>
+    </div>
+  </section>
+
+  <!-- ========== 页面 3：昇腾 · 兼容性看板（R-007 ~ R-018 等） ========== -->
+  <section class="page" id="page-ascend" aria-label="昇腾兼容性看板">
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-card__head"><span class="stat-card__title">当前支持等级分布</span><span class="stat-card__sub" id="ascCurSub"></span></div>
+        <div class="donut-row"><div class="donut-box" id="ascCurDonut"></div><div class="legend" id="ascCurLegend"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__head"><span class="stat-card__title">目标支持等级分布</span><span class="stat-card__sub" id="ascTarSub"></span></div>
+        <div class="donut-row"><div class="donut-box" id="ascTarDonut"></div><div class="legend" id="ascTarLegend"></div></div>
+      </div>
+    </div>
+    <h2 class="section-title">软件列表</h2>
+    <div class="list-card">
+      <div class="toolbar">
+        <span class="toolbar__count" id="ascCount">已勾选 0 条</span>
+        <div class="toolbar__spacer"></div>
+        <button class="btn btn--outline" id="ascBatchCollect" disabled>批量采集</button>
+        <span style="position:relative"><button class="btn btn--outline" id="ascExportBtn">导出
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>
+      </div>
+      <table class="o-table" id="ascTable">
+        <thead>
+          <tr>
+            <th class="col-check"><input type="checkbox" class="ck" id="ascCheckAll" aria-label="全选当前页"></th>
+            <th style="width:36px"></th>
+            <th>
+              <span class="th-sort">软件名
+                <span class="th-icon" id="ascSearchBtn" role="button" tabindex="0" aria-label="搜索软件名">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6.2" cy="6.2" r="4.4" stroke="currentColor" stroke-width="1.3"/><path d="M9.6 9.6L12.6 12.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </span>
+              </span>
+            </th>
+            <th>
+              <span class="th-sort">状态
+                <!-- 交互：状态列单选筛选（R-017），点击即生效 -->
+                <span class="th-icon" id="ascStatusBtn" role="button" tabindex="0" aria-label="筛选状态">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1.5 2h11L8.6 7.2v4.1L5.4 13V7.2L1.5 2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                </span>
+              </span>
+            </th>
+            <th>领域</th>
+            <th>最新版本</th>
+            <th>
+              <span class="th-sort">当前等级
+                <span class="th-icon" id="ascGradeBtn" role="button" tabindex="0" aria-label="筛选当前等级">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1.5 2h11L8.6 7.2v4.1L5.4 13V7.2L1.5 2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                </span>
+              </span>
+            </th>
+            <th>最近评估时间</th>
+            <th class="col-op">操作</th>
+          </tr>
+        </thead>
+        <tbody id="ascTbody"></tbody>
+      </table>
+      <div class="pagination" id="ascPager"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 弹框挂载点（ODialog 映射：软件编辑 / 手动判定 / 版本编辑 / 链接来源 / 操作日志 / 通知历史 / 校验结果 / 维护者目录管理 / 性能编辑 / 通用确认） -->
+<div class="dlg-mask" id="dlgMask"><div class="dlg" id="dlgBox" role="dialog" aria-modal="true"></div></div>
+<!-- 轻提示挂载点（OToast 映射） -->
+<div id="toastRoot"></div>
+<!-- 气泡（采集规则说明，R-024；对比目标说明） -->
+<div class="pop" id="pop"></div>
+<script>
+/* ================= 工具 ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash(str){ let h = 2166136261; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); }
+function rand(seed){ return (hash(String(seed)) % 10000) / 10000; }
+const CHEV_R = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_CLOSE = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const ICON_FUNNEL = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1.5 2h11L8.6 7.2v4.1L5.4 13V7.2L1.5 2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const ICON_INFO = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.6" stroke="currentColor" stroke-width="1.2"/><path d="M7 6.4v3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="7" cy="4.3" r="0.9" fill="currentColor"/></svg>';
+const ICON_COPY = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.2" y="4.2" width="7.6" height="7.6" rx="1.4" stroke="currentColor" stroke-width="1.2"/><path d="M9.8 4.2V3a1.2 1.2 0 0 0-1.2-1.2H3A1.2 1.2 0 0 0 1.8 3v5.6A1.2 1.2 0 0 0 3 9.8h1.2" stroke="currentColor" stroke-width="1.2"/></svg>';
+const ICON_CHECK = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6.2L4.8 9 10 3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_STAR = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.6l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.3l-3.4 1.8.7-3.8L1.5 5.6l3.8-.5L7 1.6z" fill="currentColor"/></svg>';
+const ICON_TRASH = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 3.8h9M5.8 3.8V2.6h2.4v1.2M4 3.8l.5 8h5l.5-8M6 6v3.6M8 6v3.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+const ICON_SPIN = '<svg class="spin" width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="22 12"/></svg>';
+const ICON_SEARCH = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6.2" cy="6.2" r="4.4" stroke="currentColor" stroke-width="1.3"/><path d="M9.6 9.6L12.6 12.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
+/* ================= 演示数据 ================= */
+const KP_GRADES = ['上游支持','中游支持','下游支持','不支持'];
+const ASC_GRADES = ['原生支持','基础支持','新兴支持','不支持'];
+const GRADE_CLS = {'上游支持':'a','中游支持':'b','下游支持':'c','不支持':'d','原生支持':'a','基础支持':'b','新兴支持':'c'};
+const GRADE_VAR = {'上游支持':'--grade-a','中游支持':'--grade-b','下游支持':'--grade-c','不支持':'--grade-d','原生支持':'--grade-a','基础支持':'--grade-b','新兴支持':'--grade-c'};
+const KP_CATS = [
+  {name:'上游支持', children:['上游 ARM CI','上游文档/README/Release Note声明支持 ARM 架构','上游发布 aarch64 格式软件制品','上游看护']},
+  {name:'中游支持', children:['Bioconda 发布 aarch64 格式软件包','Bioconductor 发布 aarch64 格式软件包','PyPI 发布 aarch64 格式的 wheel','openEuler 验证的 conda 支持','openEuler 集成并发布容器镜像','openEuler 集成并发布 RPM']},
+  {name:'下游支持', children:['下游仓库验证']}
+];
+const ASC_CATS = [
+  {name:'昇腾CI集成', children:['Ascend-CI 仓 workflow','三方 CI 系统','上游 GitHub 昇腾 CI']},
+  {name:'Examples验证', children:['examples 看护']},
+  {name:'昇腾文档发布', children:['Ascend/docs 文档','官网昇腾文档','README 昇腾说明','仓库 docs/ 昇腾文档']},
+  {name:'插件仓', children:['插件仓验证']}
+];
+/* 判定依据文案模板（取材自现有系统截图，占位参数为数量） */
+const BASIS_TPL = {
+  '上游 ARM CI': () => `llvm-buildvm 矩阵含 '{runner: 'Ubuntu 22.04 ARM64', runs_on: 'ubuntu-22.04-arm', arch: 'arm64'}' 与 AlmaLinux 8 ARM64（ubuntu-22.04-arm）；最近一次 commit 运行结果 'Build-Wheels (ubuntu-22.04-arm)'`,
+  '上游文档/README/Release Note声明支持 ARM 架构': n => `README 中出现 aarch64 / arm64 / ARMv8 等架构声明 ${n} 处，安装文档包含 linux_aarch64 构建路径说明`,
+  '上游发布 aarch64 格式软件制品': n => `release 资产中检出 ${n} 个 aarch64 / arm64 命名的二进制制品（tar.gz / wheel）`,
+  '上游看护': () => `upstream_supported=true, hardware=kunpeng920, os=oe2403sp4`,
+  'Bioconda 发布 aarch64 格式软件包': n => `bioconda 通道 linux-aarch64 子目录下存在 ${n} 个匹配版本的软件包`,
+  'Bioconductor 发布 aarch64 格式软件包': () => `status: package_absent, on_bioconductor: false，该包由 bioconda 承载`,
+  'PyPI 发布 aarch64 格式的 wheel': n => `PyPI 检出 ${n} 个 manylinux aarch64 wheel（cp311 / cp312 / abi3）`,
+  'openEuler 验证的 conda 支持': () => `conda-ecopkg 候选命中，version_subdirs 含 aarch64，supported-versions.yml 与 24.03-LTS-SP4 匹配`,
+  'openEuler 集成并发布容器镜像': n => `openEuler 24.03-LTS-SP4 仓库检出 ${n} 个容器镜像 tag（amd64, arm64）`,
+  'openEuler 集成并发布 RPM': n => `src-openeuler 检出 ${n} 个相关 spec，24.03-LTS-SP4 分支已确证 RPM`,
+  '下游仓库验证': () => `下游仓库需人工录入支持信息`,
+  'Ascend-CI 仓 workflow': () => `中仓检索 Ascend/Ascend-CI 的 hits 为空，未检索到对应的 github/workflows 配置，按总体规划直接判 not_found`,
+  '三方 CI 系统': () => `唯一外部 CI run 为 CodeRabbit 代码审查（conclusion=skipped），未命中 runner 标签/镜像依赖/环境变量`,
+  '上游 GitHub 昇腾 CI': n => `tag 级 commit 附近存在昇腾 CI run ${n} 条，reward model / vllm 均成功，命中 runner 标签 linux-aarch64-a3-600i-8`,
+  'examples 看护': () => `examples: no_examples_workflow（无 example 看护）`,
+  'Ascend/docs 文档': () => `doc_search: mention_only，仓内无可执行的安装或运行步骤`,
+  '官网昇腾文档': () => `官网为博客页，内容为博文集锦，无任何异腾/CANN/torch_npu 安装或运行步骤`,
+  'README 昇腾说明': n => `Hardware Support 章节含 Ascend 说明与文档链接 ${n} 处`,
+  '仓库 docs/ 昇腾文档': n => `安装前置备（HDK & CANN）文档检出 ${n} 处，含 set_env.sh 与 install 步骤`,
+  '插件仓验证': () => `插件仓 workflow 最近一次运行成功`
+};
+function basisOf(checkName, seedName){ const t = BASIS_TPL[checkName]; return t ? t(1 + Math.floor(rand(seedName + checkName) * 16)) : `上游仓库未检测到与「${checkName}」相关的记录（status: not_found）。`; }
+
+/* —— 鲲鹏域软件（等级配比：上游 32 / 中游 28 / 下游 9 / 其余不支持，环形图按实际数据汇总） —— */
+const KP_POOL = ['Triton','veRL','vLLM','ONNX Runtime','TensorFlow','PyTorch','MindSpore','PaddlePaddle','DeepSpeed','Megatron-LM','XGBoost','scikit-learn','OpenCV','GGML','llama.cpp','KTransformers','FastChat','OpenCompass','mmdeploy','ultralytics','Relion','CPMD','Abyss','salmon','Bowtie2','HISAT2','Tophat2','centrifuge','Julia','Gromacs','LAMMPS','OpenFOAM','Quantum ESPRESSO','NWChem','WRF','Abinit','ClickHouse','Ceph','Redis','openGauss','MySQL','PostgreSQL','RocksDB','MinIO','Alluxio','JuiceFS','Curve','TiKV','etcd','Milvus','Hadoop','Spark','Flink','Kafka','Elasticsearch','HBase','Hive','DolphinScheduler','DPDK','PaceMaker','grpc','protobuf','Nginx','Envoy','libavif','Mongoose','libvirt','QEMU','Keepalived','HAProxy','LLVM','OpenJDK','Eigen','Boost','fuse','Mooncake','Spring Boot'];
+const KP_GRADE_PLAN = []
+  .concat(Array(32).fill('上游支持'), Array(28).fill('中游支持'), Array(9).fill('下游支持'));
+while (KP_GRADE_PLAN.length < KP_POOL.length) KP_GRADE_PLAN.push('不支持');
+function kpVersionsOf(name, i){
+  const h = rand(name + '#ver');
+  const major = 1 + (hash(name) % 9);
+  const v0 = `${major}.${hash(name+'a')%10}.${hash(name+'b')%10}`;
+  if (h < 0.45) return [v0];
+  if (h < 0.8) return [v0, `${major}.${(hash(name+'a')%10)}.${(hash(name+'b')%10)-1 < 0 ? 0 : (hash(name+'b')%10)-1}`];
+  return [v0, `${major}.0`, `${major-1}.${hash(name+'c')%10}`, `${major-1}.${(hash(name+'c')%10)-1<0?0:(hash(name+'c')%10)-1}`];
+}
+const KP_ROWS = KP_POOL.map((name, i) => {
+  const grades = [KP_GRADE_PLAN[i]];
+  if (grades[0] === '上游支持' && i % 3 === 0) grades.push('中游支持');
+  if (grades[0] === '下游支持' && i % 4 === 0) grades.push('中游支持');
+  const versions = kpVersionsOf(name, i);
+  const noOs = name === 'ClickHouse';
+  return {
+    id: 'kp-' + i, name, grades,
+    versions, curVer: versions[0],
+    os: noOs ? '--' : 'openEuler24.03',
+    hw: noOs ? '--' : 'kunpeng920',
+    lastEval: `2026/${['11/27','11/30','12/01','11/28','11/29'][i % 5]}`,
+    mode: 'auto', whitelist: i % 6 === 0 ? ['v' + (1 + hash(name) % 4) + '.0.0-rc1'] : [],
+    aliases: i % 5 === 0 ? [name.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-mirror'] : [],
+    maintainers: [['liaozhenrong_1','fdecad@outlook.com'],['chenyubo','lltiaor@qq.com']].slice(0, 1 + i % 2)
+  };
+});
+/* 仓库级分布（仓库维度统计，独立于软件清单） */
+const KP_REPO_STATS = [['上游支持',58],['中游支持',46],['下游支持',19],['不支持',9]];
+
+/* —— 昇腾域软件（85 个，等级配比：原生 19 / 基础 25 / 新兴 38 / 不支持 3） —— */
+const ASC_POOL = ['veRL','Triton','stable-diffusion-webui','MiniOneRec','VeOmni','ComfyUI','lm-eval-harness','InternLM','xtuner','LMCache','LightX2V','Vbench','A2A','ANP','AIGW','ROLL','rtp-llm','axolotl','bitsandbytes','Coze','vllm-ascend','torch-npu','transformers','diffusers','accelerate','peft','trl','datasets','tokenizers','sentencepiece','onnx','onnxruntime','tvm','mlc-llm','ragflow','dify','fastchat','opencompass','mmdeploy','mmdetection','mmaction2','mmagic','ultralytics','label-studio','opencv','pytorch','tensorflow','paddlepaddle','jax','flax','keras','deepspeed','megatron','xgboost','lightgbm','catboost','ray','dask','polars','duckdb','arrow','parquet','sqlite','leveldb','rocksdb','ssdb','scylladb','cassandra','mongodb','neo4j','weaviate','milvus','qdrant','chroma','langchain','llama-index','autogen','crewai','dspy','guidance','outlines','sglang','mindspore','mindformers','mindspeed'];
+const ASC_GRADE_PLAN = []
+  .concat(Array(19).fill('原生支持'), Array(25).fill('基础支持'), Array(38).fill('新兴支持'), Array(3).fill('不支持'));
+const ASC_ROWS = ASC_POOL.map((name, i) => {
+  const g = ASC_GRADE_PLAN[i];
+  const h = rand(name + '#tver');
+  let target;
+  if (g === '原生支持') target = '原生支持';
+  else if (g === '基础支持') target = h < 0.3 ? '原生支持' : '基础支持';
+  else if (g === '新兴支持') target = h < 0.4 ? '基础支持' : '新兴支持';
+  else target = h < 0.5 ? '基础支持' : '新兴支持';
+  const versions = h < 0.5 ? ['0.' + (1 + hash(name) % 9) + '.' + (hash(name+'v') % 10)] : [h < 0.75 ? '0.' + (1 + hash(name) % 5) + '.' + (hash(name+'v') % 10) : name.toLowerCase().slice(0, 6) + hash(name) % 10 + 'ad8', 'main'];
+  return {
+    id: 'asc-' + i, name, grades: [g], target,
+    status: g === '不支持' ? '不达标' : '达标',
+    domain: '昇腾', versions, curVer: versions[0],
+    lastEval: `2026/${['11/24','12/01','11/24','11/27','11/30'][i % 5]}`,
+    mode: 'auto', hasPlugin: i % 4 === 0,
+    whitelist: i % 6 === 0 ? ['v' + (1 + hash(name) % 3) + '.0.0-ascend'] : [],
+    aliases: i % 5 === 0 ? [name.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-ascend'] : [],
+    maintainers: [['huangduican_1','devin_dc_huang@qq.com']].slice(0, 1)
+  };
+});
+
+/* —— 性能看板（R-065 ~ R-072） —— */
+const PERF_DOMAINS = ['加速库','鲲鹏AI','大数据','数据库','搜推广','应用中间件','其他','存储','编译器工具链','容器/虚拟化'];
+const PERF_DOMAIN_COLORS = ['--pie-1','--pie-2','--pie-3','--pie-4','--pie-5','--pie-6','--pie-7','--pie-8','--pie-9','--pie-10'];
+const PERF_DOMAIN_STATS = [['加速库',86],['鲲鹏AI',64],['大数据',58],['数据库',47],['搜推广',39],['应用中间件',44],['其他',51],['存储',42],['编译器工具链',28],['容器/虚拟化',36]];
+const PERF_CORE_STATS = [['核心',178],['非核心',317]];
+/* 对比目标 = 基线比值所参照的对比机型（R-072 具体维度待确认，本 DEMO 按机型实现；两个下拉均含决策人点名的 Kunpeng_950 与 amd_9654） */
+const PERF_TARGETS = ['Kunpeng_950','amd_9654'];
+const PERF_TARGET_SUB = {'Kunpeng_950':'鲲鹏 950','amd_9654':'AMD EPYC 9654'};
+const PERF_ROWS = [
+  {core:'核心',domain:'加速库',name:'Kunpeng 加速库 KML',ver:'24.0.rc2',spec:'整机推理',bench:'llama_bench',base:{b1:1.32,b2:1.28,b3:1.19},opt:{b1:1.58,b2:1.49,b3:1.41}},
+  {core:'核心',domain:'鲲鹏AI',name:'MindSpore Lite',ver:'2.6.0',spec:'端到端推理',bench:'resnet50',base:{b1:1.12,b2:1.09,b3:1.02},opt:{b1:1.36,b2:1.28,b3:1.22}},
+  {core:'核心',domain:'数据库',name:'openGauss',ver:'7.0.0-RC1',spec:'OLTP 场景',bench:'sysbench',base:{b1:0.98,b2:0.95,b3:0.91},opt:{b1:1.24,b2:1.18,b3:1.11}},
+  {core:'核心',domain:'大数据',name:'Hadoop',ver:'3.4.1',spec:'TPC-DS 10TB',bench:'TPC-DS',base:{b1:1.05,b2:1.01,b3:0.98},opt:{b1:1.18,b2:1.12,b3:1.08}},
+  {core:'非核心',domain:'存储',name:'Ceph',ver:'19.2.3',spec:'4K 随机写',bench:'fio',base:{b1:0.87,b2:0.85,b3:0.83},opt:{b1:1.09,b2:1.04,b3:0.99}},
+  {core:'核心',domain:'编译器工具链',name:'LLVM',ver:'19.1.0',spec:'编译加速',bench:'SPEC CPU 2017',base:{b1:1.21,b2:1.17,b3:1.10},opt:{b1:1.33,b2:1.29,b3:1.24}},
+  {core:'非核心',domain:'应用中间件',name:'Nginx',ver:'1.27.3',spec:'短连接压测',bench:'wrk',base:{b1:1.44,b2:1.40,b3:1.35},opt:{b1:1.52,b2:1.47,b3:1.43}},
+  {core:'非核心',domain:'容器/虚拟化',name:'Docker',ver:'27.3.1',spec:'容器并发启动',bench:'kube-burner',base:{b1:0.92,b2:0.90,b3:null},opt:{b1:1.02,b2:0.98,b3:null}},
+  {core:'核心',domain:'鲲鹏AI',name:'PaddlePaddle',ver:'3.1.0',spec:'整机推理',bench:'bert_squad',base:{b1:1.18,b2:1.15,b3:1.08},opt:{b1:1.41,b2:1.36,b3:1.29}},
+  {core:'非核心',domain:'搜推广',name:'Elasticsearch',ver:'8.17.0',spec:'查询吞吐',bench:'esrally',base:{b1:1.07,b2:1.03,b3:0.99},opt:{b1:1.15,b2:1.11,b3:1.06}},
+  {core:'非核心',domain:'其他',name:'Julia',ver:'1.11.2',spec:'基准测试',bench:'benchmarks.jl',base:{b1:0.96,b2:0.94,b3:0.90},opt:{b1:1.04,b2:1.01,b3:0.97}},
+  {core:'核心',domain:'数据库',name:'Redis',ver:'8.2.0',spec:'吞吐',bench:'redis-benchmark',base:{b1:1.38,b2:1.35,b3:1.30},opt:{b1:1.49,b2:1.44,b3:1.40}},
+  {core:'非核心',domain:'大数据',name:'Flink',ver:'1.20.1',spec:'流式吞吐',bench:'Nexmark',base:{b1:0.93,b2:0.91,b3:0.88},opt:{b1:1.06,b2:1.02,b3:0.99}},
+  {core:'核心',domain:'加速库',name:'Eigen',ver:'3.4.0',spec:'矩阵运算',bench:'gemm_bench',base:{b1:1.26,b2:1.22,b3:1.15},opt:{b1:1.37,b2:1.33,b3:1.27}}
+];
+PERF_ROWS.forEach((r, i) => {
+  r.id = 'pf-' + i;
+  r.date = ['2026/11/28','2026/11/27','2026/11/30','2026/11/26','2026/11/25','2026/11/29','2026/11/24','2026/11/23','2026/11/28','2026/11/26','2026/11/22','2026/11/30','2026/11/25','2026/11/27'][i];
+});
+/* 基线取值：Kunpeng_950 为基准机型（取表内原始比值），其余机型按确定性系数缩放；个别机型缺数据时显示 - */
+function pfVal(r, kind, t){
+  if (t === 'Kunpeng_950') return r[kind].b1;
+  if (r.id === 'pf-7') return null;
+  const f = 0.92 + rand(r.id + t + kind) * 0.2;
+  return Math.round(r[kind].b1 * f * 100) / 100;
+}
+
+/* —— 操作日志 / 通知历史 / 维护者 / 校验结果（取材自现有系统截图） —— */
+const LOG_ROWS = [
+  [1,'2026-12-01T18:43:45','ztt','别名','add','软件','veRL','success'],
+  [2,'2026-12-01T18:43:42','ztt','关注版本','add','软件','veRL','success'],
+  [3,'2026-12-01T18:43:19','ztt','采集触发','add','软件','veRL','success'],
+  [4,'2026-12-01T18:37:26','ztt','Fork链接','update','软件','Triton','failed'],
+  [5,'2026-12-01T18:37:23','ztt','别名','add','软件','Triton','success'],
+  [6,'2026-12-01T18:37:19','ztt','关注版本','add','软件','Triton','success'],
+  [7,'2026-12-01T18:36:22','ztt','采集触发','add','软件','Triton','success'],
+  [8,'2026-12-01T17:12:25','chenyubo','采集触发','add','软件','TensorFlow','success'],
+  [9,'2026-12-01T17:12:19','chenyubo','检查点来源','update','软件','TensorFlow','success'],
+  [10,'2026-12-01T17:12:10','chenyubo','检查点来源','update','软件','TensorFlow','success'],
+  [11,'2026-12-01T17:03:38','ztt','认证','add','会话','ztt','success'],
+  [12,'2026-12-01T16:24:22','user_maxueling','认证','add','会话','user_maxueling','success'],
+  [13,'2026-12-01T16:22:08','user_maxueling','认证','delete','会话','user_maxueling','success'],
+  [14,'2026-12-01T14:05:02','liaozhengrong','采集触发','add','软件','grpc','success'],
+  [15,'2026-12-01T11:55:59','liaozhengrong','采集触发','add','软件','grpc','success']
+];
+const NOTIFY_ROWS = [
+  [1,'Jenkins','鲲鹏','2.593','等级下降','待发送','--',1,'2026-12-01 18:36:55'],
+  [2,'Seurat','鲲鹏','6.0.1','测试不通过','已发送','--',1,'2026-12-01 17:47:19'],
+  [3,'fuse','鲲鹏','3.18.3','等级下降','已发送','--',1,'2026-12-01 17:27:04'],
+  [4,'fbthrift','鲲鹏','2026.11.30.00','等级下降','已发送','--',1,'2026-12-01 17:23:28'],
+  [5,'TensorFlow','昇腾','2.22.0','等级下降','已发送','--',1,'2026-12-01 06:51:56'],
+  [6,'ironic-tempest-plugin','鲲鹏','2025.1','等级下降','跳过（无维护者）','--',0,'2026-12-01 03:02:19'],
+  [7,'grpc','鲲鹏','1.86.0','等级下降','已发送','--',1,'2026-11-30 21:02:05'],
+  [8,'Cubep3m','鲲鹏','2022.11','测试不通过','已发送','--',1,'2026-11-30 19:37:46'],
+  [9,'phono3py','鲲鹏','4.12.0','等级下降','已发送','--',1,'2026-11-30 19:24:46'],
+  [10,'phonopy','鲲鹏','4.12.0','等级下降','已发送','--',1,'2026-11-30 19:24:10'],
+  [11,'kobas','鲲鹏','2026.05','测试不通过','已发送','--',1,'2026-11-30 19:03:27'],
+  [12,'Mooncake','鲲鹏','0.3.14','测试不通过','已发送','--',1,'2026-11-30 17:39:57'],
+  [13,'Ceph','鲲鹏','22.0.0','测试不通过','已发送','--',1,'2026-11-30 17:19:46'],
+  [14,'Abinit','鲲鹏','10.8.3','测试不通过','已发送','--',1,'2026-11-30 14:19:26'],
+  [15,'Spring Boot','鲲鹏','4.2.0','测试不通过','已发送','--',1,'2026-11-30 01:53:07']
+];
+const MAINTAINERS = [
+  {name:'yangzeyu7', email:'yangzeyu7@huawei.com', count:9, note:'--'},
+  {name:'pansiling', email:'1428273483@qq.com', count:3, note:'--'},
+  {name:'chenyubo', email:'lltiaor@qq.com', count:11, note:'--'},
+  {name:'lichuyang', email:'tron_li@outlook.com', count:49, note:'--'},
+  {name:'chenzhichao', email:'zchao_chen@126.com', count:339, note:'--'},
+  {name:'liaozhenrong_1', email:'fdecad@outlook.com', count:221, note:'--'},
+  {name:'huangduican_1', email:'devin_dc_huang@qq.com', count:41, note:'--'},
+  {name:'wjunlu217', email:'wjunlu217@gmail.com', count:2, note:'--'},
+  {name:'maxueling', email:'583990490@qq.com', count:3, note:'--'}
+];
+const VERIFY = {
+  points: [['通过',1106,'--grade-a'],['未通过',10,'--grade-d'],['无法核验',299,'--o-color-warning1'],['有分歧',28,'--grade-b']],
+  pointRate: '76.6', pointTotal: 1443,
+  soft: [['通过',23,'--grade-a'],['不通过',62,'--grade-d']],
+  softRate: '27.1', softTotal: 85,
+  types: [['CI','70%','536/766'],['文档','84.2%','565/671'],['插件','83.3%','5/6']],
+  problems: [
+    '软件级通过率偏低，85 个软件中 62 个未通过，说明核验标准与当前采集能力仍存在落差，或存在系统性数据缺失。',
+    '近三成检查点无法核验，反映上游信息不完整、接口不可达或采集覆盖不足，核验可信度受限。',
+    'CI 类通过率在三类检查中最低，且存在分歧项，表明自动化核验规则与实际情况存在偏差，判定口径需校准。'
+  ],
+  advices: [
+    '优先排查软件级全量不通过的根因，区分标准过严与数据缺失，修正核验基线。',
+    '针对无法核验项建立补采清单，明确责任方与时限，提升可核验覆盖率。',
+    '复核分歧项与未通过检查点，校准 CI 规则与文档判定逻辑，减少误判。',
+    '建立分阶段通过率目标与周度跟踪机制，先恢复软件级可评估性，再逐步提升通过率。'
+  ]
+};
+/* ================= 气泡与提示 ================= */
+let popEl;
+function showPop(html, anchor, withCopy){
+  if(!popEl){ popEl = document.createElement('div'); popEl.className='pop'; popEl.id='popEl'; document.body.appendChild(popEl); }
+  popEl.innerHTML = html + (withCopy ? `<button class="icon-btn" data-copy="${esc(anchor.dataset.rule || '')}" aria-label="复制规则编号">${ICON_COPY}</button>` : '');
+  popEl.classList.add('open');
+  const r = anchor.getBoundingClientRect();
+  const pw = popEl.offsetWidth, ph = popEl.offsetHeight;
+  let x = Math.min(Math.max(8, r.left), window.innerWidth - pw - 8);
+  let y = r.bottom + 8;
+  if (y + ph > window.innerHeight - 8) y = r.top - ph - 8;
+  popEl.style.left = x + 'px'; popEl.style.top = y + 'px';
+}
+function hidePop(){ if(popEl) popEl.classList.remove('open'); }
+document.addEventListener('mouseover', e => {
+  const h = e.target.closest('[data-rule],[data-hint]');
+  if (h){ showPop(h.dataset.rule ? `采集规则：${esc(h.dataset.rule)}` : esc(h.dataset.hint || ''), h, !!h.dataset.rule); }
+  else if (!e.target.closest('.pop') && !(popEl && popEl.contains(e.target))) hidePop();
+});
+document.addEventListener('click', e => {
+  const cp = e.target.closest('[data-copy]');
+  if (cp){ const t = cp.dataset.copy; if (navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>{}); showToast('已复制：' + t); }
+});
+let tipEl;
+function showTip(html, x, y){
+  if(!tipEl){ tipEl = document.createElement('div'); tipEl.className='pop'; tipEl.style.whiteSpace='normal'; tipEl.style.maxWidth='260px'; document.body.appendChild(tipEl); }
+  tipEl.innerHTML = html; tipEl.classList.add('open');
+  moveTip(x, y);
+}
+function moveTip(x, y){
+  if(!tipEl) return;
+  const pw = tipEl.offsetWidth, ph = tipEl.offsetHeight;
+  tipEl.style.left = Math.min(Math.max(8, x + 14), window.innerWidth - pw - 8) + 'px';
+  tipEl.style.top = Math.min(Math.max(8, y + 14), window.innerHeight - ph - 8) + 'px';
+}
+function hideTip(){ if(tipEl) tipEl.classList.remove('open'); }
+
+/* ================= 图表（多色分段环形图，组件与交互规则 2.20） ================= */
+function renderDonut(box, segs, opts){
+  opts = opts || {};
+  const size = opts.size || 176, sw = opts.sw || 26, r = (size - sw) / 2 - 2, cx = size/2, cy = size/2;
+  const C = 2 * Math.PI * r;
+  const total = segs.reduce((a, s) => a + s.value, 0);
+  let circles = '', acc = 0;
+  const isSel = s => (opts.selectedSet && opts.selectedSet.has(s.label)) || opts.selected === s.label;
+  segs.forEach((s, idx) => {
+    const frac = total ? s.value / total : 0;
+    const gap = segs.length > 1 ? 3 : 0;
+    const len = Math.max(frac * C - gap, 0.5);
+    const off = -(acc * C + gap / 2);
+    circles += `<circle class="donut-seg${isSel(s) ? ' selected' : ''}" data-idx="${idx}" data-label="${esc(s.label)}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(${s.colorVar})" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${esc(s.label)} ${s.value} 个</title></circle>`;
+    acc += frac;
+  });
+  box.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(opts.aria || '分布环形图')}">${circles}</svg>` +
+    (opts.center === false ? '' : `<div class="donut-center${opts.onCenterClick ? ' clickable' : ''}">${opts.onCenterClick ? `<span class="donut-center__btn" role="button" tabindex="0" title="点击恢复全部"><span class="donut-center__num">${total}</span><span class="donut-center__label">${opts.centerLabel || '软件总数'}</span></span>` : `<span class="donut-center__num">${total}</span><span class="donut-center__label">${opts.centerLabel || '软件总数'}</span>`}</div>`);
+  if (opts.onCenterClick){
+    const c = $('.donut-center__btn', box);
+    c.addEventListener('click', () => opts.onCenterClick());
+    c.addEventListener('keydown', e => { if (e.key === 'Enter') opts.onCenterClick(); });
+  }
+  const legendBox = opts.legend ? $(opts.legend) : null;
+  if (legendBox){
+    legendBox.innerHTML = segs.map(s => `<div class="legend__item" data-label="${esc(s.label)}"><span class="dot" style="background:var(${s.colorVar})"></span><span>${esc(s.label)}</span><b>${s.value}<span class="unit">个</span></b></div>`).join('');
+  }
+  const segEls = $$('.donut-seg', box);
+  segEls.forEach(c => {
+    const s = segs[+c.dataset.idx];
+    c.addEventListener('mouseenter', e => {
+      segEls.forEach(o => { if (o !== c) o.classList.add('dim'); });
+      c.classList.add('selected');
+      if (legendBox) $$('.legend__item', legendBox).forEach(li => li.classList.toggle('hover', li.dataset.label === s.label));
+      const pct = total ? (s.value / total * 100).toFixed(2) : '0.00';
+      showTip(`${esc(s.label)}: ${s.value} 个 (${pct}%)${opts.clickTip ? '<br><span class="muted">点击可以筛选该支持等级的软件列表</span>' : ''}`, e.clientX, e.clientY);
+    });
+    c.addEventListener('mousemove', e => moveTip(e.clientX, e.clientY));
+    c.addEventListener('mouseleave', () => {
+      segEls.forEach(o => o.classList.remove('dim'));
+      c.classList.toggle('selected', isSel(s));
+      if (legendBox) $$('.legend__item', legendBox).forEach(li => li.classList.remove('hover'));
+      hideTip();
+    });
+    if (opts.onClick) c.addEventListener('click', () => opts.onClick(s));
+  });
+}
+
+/* ================= 全局状态 ================= */
+const state = {
+  page: 'kp-compat',
+  kp:  { search:'', gradeSel:new Set(), checked:new Set(), expanded:new Set(), catsOpen:new Set(), pageNo:1, pageSize:20, collecting:new Set(), loadedVer:{} },
+  asc: { search:'', statusSel:'', gradeSel:new Set(), targetSel:new Set(), checked:new Set(), expanded:new Set(), catsOpen:new Set(), pageNo:1, pageSize:20, collecting:new Set(), loadedVer:{} },
+  perf:{ core:'全部', domains:new Set(), search:'', target1:'Kunpeng_950', target2:'amd_9654', sort:{key:null, dir:null}, pageNo:1, pageSize:10 }
+};
+const checkCache = {};
+
+/* ================= 检查项数据（按需生成并缓存） ================= */
+function getCheckData(r, domain, ver){
+  const key = r.id + '|' + ver;
+  if (checkCache[key]) return checkCache[key];
+  const cats = (domain === 'kp' ? KP_CATS : ASC_CATS).filter(c => domain === 'kp' ? true : (c.name !== '插件仓' || r.hasPlugin));
+  const data = cats.map(c => {
+    const catPass = domain === 'kp' ? r.grades.includes(c.name)
+      : (r.grades[0] === '不支持' ? rand(r.name + c.name + ver) < 0.15
+        : r.grades[0] === '新兴支持' ? rand(r.name + c.name + ver) < 0.45
+        : r.grades[0] === '基础支持' ? rand(r.name + c.name + ver) < 0.7
+        : rand(r.name + c.name + ver) < 0.88);
+    const children = c.children.map(cn => {
+      const pass = domain === 'kp' ? (catPass ? true : rand(r.name + cn + ver) < 0.35)
+        : (catPass ? rand(r.name + cn + ver + 'p') < 0.85 : rand(r.name + cn + ver) < 0.3);
+      const n = Math.floor(rand(r.name + cn + ver + 'n') * 17);
+      return { name: cn, pass, basis: basisOf(cn, r.name), sources: n, srcSeed: Math.floor(rand(r.name + cn + 'seed') * 900000) + 40602000000 };
+    });
+    return { name: c.name, pass: children.every(ch => ch.pass), children };
+  });
+  checkCache[key] = data;
+  return data;
+}
+function srcListOf(row, childName, n){
+  const slug = row.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return Array.from({length: n}, (_, i) => ({
+    url: `https://github.com/${slug}/${slug}/actions/runs/${row.id ? '' : ''}${childName ? '' : ''}${7 + i}`,
+    pass: rand(row.name + childName + i) < 0.75
+  }));
+}
+
+/* ================= 消息条 / 轻提示 ================= */
+function showMessage(type, text){
+  const el = document.createElement('div');
+  el.className = 'msg msg--' + type;
+  el.innerHTML = `<span class="msg__icon">${type === 'success' ? ICON_CHECK : '<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'}</span><span class="msg__text">${esc(text)}</span><button class="msg__close" aria-label="关闭">${ICON_CLOSE}</button>`;
+  $('#msgBar').appendChild(el);
+  const close = () => el.remove();
+  $('.msg__close', el).addEventListener('click', close);
+  setTimeout(close, 6000);
+}
+function showToast(text){
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = text;
+  $('#toastRoot').appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+
+/* ================= 通用渲染辅助 ================= */
+function tagHtml(g){ return `<span class="tag tag--${GRADE_CLS[g]}">${g}</span>`; }
+function infoTagHtml(v){ return v === '--' ? `<span class="muted">--</span>` : `<span class="tag tag--info">${esc(v)}</span>`; }
+function extIcon(){ return `<svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true" style="color:var(--o-color-info4)"><path d="M5.5 3H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V8.5M8.5 2H12v3.5M12 2L6.8 7.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function opHtml(r, domain, st){
+  const collecting = st.collecting.has(r.id);
+  const c = collecting
+    ? `<span class="olink olink--disabled">${ICON_SPIN} 采集中</span>`
+    : `<a class="olink" data-collect="${r.id}" href="javascript:void(0)">采集</a>`;
+  return c + `<a class="olink" data-edit="${r.id}" href="javascript:void(0)">编辑</a>`;
+}
+function pagerHtml(total, pageNo, pageSize, pagerId){
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  let btns = '';
+  const push = (p, label, cls, dis) => { btns += `<button class="pg-btn ${cls || ''}" data-pg="${p}" data-pager="${pagerId}" ${dis ? 'disabled' : ''}>${label}</button>`; };
+  push(pageNo - 1, '‹', '', pageNo <= 1);
+  const win = [];
+  for (let p = 1; p <= pages; p++){
+    if (p === 1 || p === pages || Math.abs(p - pageNo) <= 1) win.push(p);
+  }
+  let last = 0;
+  win.forEach(p => {
+    if (p - last > 1) btns += `<span class="pg-ellipsis">…</span>`;
+    push(p, p, p === pageNo ? 'current' : '', false);
+    last = p;
+  });
+  push(pageNo + 1, '›', '', pageNo >= pages);
+  return `<span class="pg-total">共 ${total} 条</span>
+    <span class="o-select" style="height:28px;font-size:var(--o-font_size-tip1)" data-psize="${pagerId}">${pageSize}条/页</span>
+    ${btns}
+    <span class="pg-jump">前往 <input data-jump="${pagerId}" value="${pageNo}" aria-label="跳转到页"></span>`;
+}
+
+/* ================= 鲲鹏 · 兼容性看板 ================= */
+function kpSegs(){
+  const tally = {};
+  KP_GRADES.forEach(g => tally[g] = 0);
+  KP_ROWS.forEach(r => tally[r.grades[0]]++);
+  const vars = {'上游支持':'--grade-a','中游支持':'--grade-b','下游支持':'--grade-c','不支持':'--grade-d'};
+  return KP_GRADES.map(g => ({label:g, value:tally[g], colorVar:vars[g]}));
+}
+function renderKpCards(){
+  const segs = kpSegs();
+  const total = KP_ROWS.length;
+  $('#kpOrgSub').textContent = `共 ${total} 个软件`;
+  renderDonut($('#kpOrgDonut'), segs, {clickTip:true, legend:'#kpOrgLegend', aria:'组织级软件支持等级分布', selected: state.kp.gradeSel.size === 1 ? Array.from(state.kp.gradeSel)[0] : null,
+    onClick: s => { toggleKpGrade(s.label); },
+    onCenterClick: () => { if (state.kp.gradeSel.size){ state.kp.gradeSel.clear(); state.kp.pageNo = 1; renderKpCards(); renderKpTable(); $('#kpGradeBtn').classList.remove('active'); } }});
+  $('#kpRepoSub').textContent = `共 ${KP_REPO_STATS.reduce((a, s) => a + s[1], 0)} 个软件`;
+  renderDonut($('#kpRepoDonut'), KP_REPO_STATS.map(s => ({label:s[0], value:s[1], colorVar:{'上游支持':'--grade-a','中游支持':'--grade-b','下游支持':'--grade-c','不支持':'--grade-d'}[s[0]]})), {legend:'#kpRepoLegend', aria:'仓库级软件支持等级分布'});
+}
+function toggleKpGrade(label){
+  const st = state.kp;
+  if (st.gradeSel.size === 1 && st.gradeSel.has(label)) st.gradeSel.clear();
+  else { st.gradeSel.clear(); st.gradeSel.add(label); }
+  st.pageNo = 1;
+  renderKpCards(); renderKpTable();
+  $('#kpGradeBtn').classList.toggle('active', st.gradeSel.size > 0);
+}
+function kpFiltered(){
+  const st = state.kp;
+  return KP_ROWS.filter(r =>
+    (!st.search || r.name.toLowerCase().includes(st.search.toLowerCase())) &&
+    (st.gradeSel.size === 0 || r.grades.some(g => st.gradeSel.has(g))));
+}
+function subToolbarHtml(r, domain){
+  const st = domain === 'kp' ? state.kp : state.asc;
+  const rule = domain === 'kp' ? 'kp-2026.11.3' : 'as-2026.11.4';
+  const verPills = r.versions.slice(0, 4).map(v => `<button class="ver-pill${v === r.curVer ? ' active' : ''}" data-ver="${esc(v)}" data-row="${r.id}" data-domain="${domain}">${esc(v)}</button>`).join('');
+  const more = r.versions.length > 4 ? `<button class="ver-more" data-vermore="${r.id}" data-domain="${domain}" aria-label="更多版本">${CHEV_R}</button>` : '';
+  const radio = `<span class="radio-group">
+    <label class="radio"><input type="radio" name="mode-${r.id}" value="auto" ${r.mode !== 'manual' ? 'checked' : ''}>自动判定</label>
+    <label class="radio"><input type="radio" name="mode-${r.id}" value="manual" ${r.mode === 'manual' ? 'checked' : ''}>手动判定</label>
+  </span>`;
+  const meta = domain === 'kp'
+    ? `<span class="lbl">OS</span> ${infoTagHtml(r.os)} <span class="sep"></span><span class="lbl">硬件</span> ${infoTagHtml(r.hw)} <span class="sep"></span><span class="lbl">当前等级</span> ${r.grades.map(tagHtml).join('')} <span class="sep"></span><span class="lbl">最近评估时间：</span>${r.lastEval} <i class="hint-icon rule-hint" data-rule="${rule}" role="button" tabindex="0" aria-label="采集规则">?</i>`
+    : `<span class="lbl">当前等级</span> ${r.grades.map(tagHtml).join('')} <span class="sep"></span><span class="lbl">目标</span> ${tagHtml(r.target)} <span class="sep"></span><span class="lbl">最近评估时间：</span>${r.lastEval} <i class="hint-icon rule-hint" data-rule="${rule}" role="button" tabindex="0" aria-label="采集规则">?</i>`;
+  return `<div class="sub-toolbar"><span class="ver-group">${verPills}${more}</span>${radio}<span class="sub-meta">${meta}</span></div>`;
+}
+function checkTableHtml(r, domain, data){
+  const st = domain === 'kp' ? state.kp : state.asc;
+  let rows = '';
+  data.forEach((cat, ci) => {
+    const ck = r.id + '|' + cat.name;
+    const open = st.catsOpen.has(ck);
+    rows += `<tr class="cat-row" data-cat="${esc(ck)}" data-domain="${domain}" data-row="${r.id}">
+      <td><span class="exp-btn" style="display:inline-flex;vertical-align:middle;transform:rotate(${open ? '90deg' : '0deg'})">${CHEV_R}</span> ${esc(cat.name)}</td>
+      <td class="${cat.pass ? '' : 'st-fail'}">${cat.pass ? '通过' : '不通过'}</td>
+      <td class="muted">--</td><td class="muted">--</td><td class="muted">--</td></tr>`;
+    if (open) cat.children.forEach(ch => {
+      rows += `<tr>
+      <td class="child-name">${esc(ch.name)}</td>
+      <td class="${ch.pass ? '' : 'st-fail'}">${ch.pass ? '通过' : '不通过'}</td>
+      <td style="max-width:420px">${esc(ch.basis)}</td>
+      <td>${ch.sources > 0 ? `<a class="src-link" data-src="${esc(ch.name)}" data-row="${r.id}" data-domain="${domain}">${ch.sources}个</a>` : '<span class="muted">--</span>'}</td>
+      <td><a class="olink" data-vedit="${esc(ch.name)}" data-row="${r.id}" data-domain="${domain}" href="javascript:void(0)">编辑</a></td></tr>`;
+    });
+  });
+  return `<table class="sub-table"><thead><tr><th style="width:24%">检查项</th><th style="width:12%">状态</th><th>判定依据</th><th style="width:9%">来源</th><th style="width:8%">操作</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function subContentHtml(r, domain){
+  const st = domain === 'kp' ? state.kp : state.asc;
+  const loaded = st.loadedVer[r.id] === r.curVer;
+  if (!loaded){
+    return `<div class="skeleton"><div class="skel" style="width:22%"></div><div class="skel" style="width:96%"></div><div class="skel" style="width:88%"></div><div class="skel" style="width:64%"></div><div class="skel" style="width:40%;margin-bottom:0"></div></div>`;
+  }
+  const data = getCheckData(r, domain, r.curVer);
+  return subToolbarHtml(r, domain) + checkTableHtml(r, domain, data);
+}
+function renderKpTable(){
+  const st = state.kp;
+  const rows = kpFiltered();
+  const pages = Math.max(1, Math.ceil(rows.length / st.pageSize));
+  st.pageNo = Math.min(st.pageNo, pages);
+  const pageRows = rows.slice((st.pageNo - 1) * st.pageSize, st.pageNo * st.pageSize);
+  const pageIds = pageRows.map(r => r.id);
+  const allChecked = pageIds.length > 0 && pageIds.every(id => st.checked.has(id));
+  const someChecked = pageIds.some(id => st.checked.has(id));
+  const ca = $('#kpCheckAll');
+  ca.checked = allChecked; ca.indeterminate = !allChecked && someChecked;
+  let html = '';
+  pageRows.forEach(r => {
+    const expanded = st.expanded.has(r.id);
+    html += `<tr class="main-row${expanded ? ' expanded' : ''}" data-id="${r.id}">
+      <td class="col-check"><input type="checkbox" class="ck row-ck" data-id="${r.id}" ${st.checked.has(r.id) ? 'checked' : ''} aria-label="选择 ${esc(r.name)}"></td>
+      <td><button class="exp-btn" data-exp="${r.id}" aria-label="展开或收起 ${esc(r.name)}" aria-expanded="${expanded}">${CHEV_R}</button></td>
+      <td><span class="flex" style="gap:6px">${esc(r.name)} ${extIcon()}</span></td>
+      <td class="num">${esc(r.versions[0])}</td>
+      <td>${r.grades.map(tagHtml).join('')}</td>
+      <td>${infoTagHtml(r.os)}</td>
+      <td>${infoTagHtml(r.hw)}</td>
+      <td>${r.lastEval}</td>
+      <td class="col-op">${opHtml(r, 'kp', st)}</td>
+    </tr>`;
+    if (expanded) html += `<tr class="sub-row"><td colspan="9"><div class="subwrap" id="sub-${r.id}">${subContentHtml(r, 'kp')}</div></td></tr>`;
+  });
+  $('#kpTbody').innerHTML = html || `<tr><td colspan="9" style="text-align:center;padding:40px 0" class="muted">暂无匹配数据</td></tr>`;
+  $('#kpPager').innerHTML = pagerHtml(rows.length, st.pageNo, st.pageSize, 'kp');
+  $('#kpCount').textContent = `已勾选 ${st.checked.size} 条`;
+  $('#kpBatchCollect').disabled = st.checked.size === 0;
+}
+/* ================= 昇腾 · 兼容性看板 ================= */
+function renderAscCards(){
+  const cur = {}; const tar = {};
+  ASC_GRADES.forEach(g => { cur[g] = 0; tar[g] = 0; });
+  ASC_ROWS.forEach(r => { cur[r.grades[0]]++; tar[r.target]++; });
+  const vars = {'原生支持':'--grade-a','基础支持':'--grade-b','新兴支持':'--grade-c','不支持':'--grade-d'};
+  $('#ascCurSub').textContent = `共 ${ASC_ROWS.length} 个软件`;
+  renderDonut($('#ascCurDonut'), ASC_GRADES.map(g => ({label:g, value:cur[g], colorVar:vars[g]})), {clickTip:true, legend:'#ascCurLegend', aria:'当前支持等级分布', selected: state.asc.gradeSel.size === 1 ? Array.from(state.asc.gradeSel)[0] : null,
+    onClick: s => { toggleAscGrade(s.label); },
+    onCenterClick: () => { if (state.asc.gradeSel.size){ state.asc.gradeSel.clear(); state.asc.pageNo = 1; renderAscCards(); renderAscTable(); $('#ascGradeBtn').classList.remove('active'); } }});
+  $('#ascTarSub').textContent = `共 ${ASC_ROWS.length} 个软件`;
+  renderDonut($('#ascTarDonut'), ASC_GRADES.map(g => ({label:g, value:tar[g], colorVar:vars[g]})).filter(s => s.value > 0), {clickTip:true, legend:'#ascTarLegend', aria:'目标支持等级分布', selected: state.asc.targetSel.size === 1 ? Array.from(state.asc.targetSel)[0] : null,
+    onClick: s => { toggleAscTarget(s.label); },
+    onCenterClick: () => { if (state.asc.targetSel.size){ state.asc.targetSel.clear(); state.asc.pageNo = 1; renderAscCards(); renderAscTable(); } }});
+}
+function toggleAscGrade(label){
+  const st = state.asc;
+  if (st.gradeSel.size === 1 && st.gradeSel.has(label)) st.gradeSel.clear();
+  else { st.gradeSel.clear(); st.gradeSel.add(label); }
+  st.targetSel.clear();
+  st.pageNo = 1;
+  renderAscCards(); renderAscTable();
+  $('#ascGradeBtn').classList.toggle('active', st.gradeSel.size > 0);
+}
+function toggleAscTarget(label){
+  const st = state.asc;
+  if (st.targetSel.size === 1 && st.targetSel.has(label)) st.targetSel.clear();
+  else { st.targetSel.clear(); st.targetSel.add(label); }
+  st.gradeSel.clear();
+  st.pageNo = 1;
+  renderAscCards(); renderAscTable();
+  $('#ascGradeBtn').classList.remove('active');
+}
+function ascFiltered(){
+  const st = state.asc;
+  return ASC_ROWS.filter(r =>
+    (!st.search || r.name.toLowerCase().includes(st.search.toLowerCase())) &&
+    (!st.statusSel || r.status === st.statusSel) &&
+    (st.gradeSel.size === 0 || st.gradeSel.has(r.grades[0])) &&
+    (st.targetSel.size === 0 || st.targetSel.has(r.target)));
+}
+function renderAscTable(){
+  const st = state.asc;
+  const rows = ascFiltered();
+  const pages = Math.max(1, Math.ceil(rows.length / st.pageSize));
+  st.pageNo = Math.min(st.pageNo, pages);
+  const pageRows = rows.slice((st.pageNo - 1) * st.pageSize, st.pageNo * st.pageSize);
+  const pageIds = pageRows.map(r => r.id);
+  const allChecked = pageIds.length > 0 && pageIds.every(id => st.checked.has(id));
+  const someChecked = pageIds.some(id => st.checked.has(id));
+  const ca = $('#ascCheckAll');
+  ca.checked = allChecked; ca.indeterminate = !allChecked && someChecked;
+  let html = '';
+  pageRows.forEach(r => {
+    const expanded = st.expanded.has(r.id);
+    html += `<tr class="main-row${expanded ? ' expanded' : ''}" data-id="${r.id}">
+      <td class="col-check"><input type="checkbox" class="ck row-ck" data-id="${r.id}" ${st.checked.has(r.id) ? 'checked' : ''} aria-label="选择 ${esc(r.name)}"></td>
+      <td><button class="exp-btn" data-exp="${r.id}" aria-label="展开或收起 ${esc(r.name)}" aria-expanded="${expanded}">${CHEV_R}</button></td>
+      <td><span class="flex" style="gap:6px">${esc(r.name)} ${extIcon()}</span></td>
+      <td><span class="status-ind status-ind--${r.status === '达标' ? 'success' : 'danger'}"><span class="dot"></span>${r.status}</span></td>
+      <td>${r.domain}</td>
+      <td class="num">${esc(r.versions[0])}</td>
+      <td>${r.grades.map(tagHtml).join('')}</td>
+      <td>${r.lastEval}</td>
+      <td class="col-op">${opHtml(r, 'asc', st)}</td>
+    </tr>`;
+    if (expanded) html += `<tr class="sub-row"><td colspan="9"><div class="subwrap" id="sub-${r.id}">${subContentHtml(r, 'asc')}</div></td></tr>`;
+  });
+  $('#ascTbody').innerHTML = html || `<tr><td colspan="9" style="text-align:center;padding:40px 0" class="muted">暂无匹配数据</td></tr>`;
+  $('#ascPager').innerHTML = pagerHtml(rows.length, st.pageNo, st.pageSize, 'asc');
+  $('#ascCount').textContent = `已勾选 ${st.checked.size} 条`;
+  $('#ascBatchCollect').disabled = st.checked.size === 0;
+}
+
+/* ================= 鲲鹏 · 性能看板 ================= */
+function renderPerfCards(){
+  const dTotal = PERF_DOMAIN_STATS.reduce((a, s) => a + s[1], 0);
+  $('#pfDomainSub').textContent = `共 ${dTotal} 个软件`;
+  renderDonut($('#pfDomainPie'), PERF_DOMAIN_STATS.map((s, i) => ({label:s[0], value:s[1], colorVar:PERF_DOMAIN_COLORS[i]})), {legend:'#pfDomainLegend', aria:'领域内软件数量分布', size:168, sw:22, clickTip:true,
+    selectedSet: state.perf.domains,
+    onClick: s => { togglePfDomain(s.label); },
+    onCenterClick: () => { if (state.perf.domains.size){ state.perf.domains.clear(); state.perf.pageNo = 1; renderPerfCards(); renderPerfTable(); $('#pfDomainBtn').classList.remove('active'); } }});
+  const cTotal = PERF_CORE_STATS.reduce((a, s) => a + s[1], 0);
+  $('#pfCoreSub').textContent = `共 ${cTotal} 个软件`;
+  renderDonut($('#pfCorePie'), PERF_CORE_STATS.map(s => ({label:s[0], value:s[1], colorVar:s[0] === '核心' ? '--grade-a' : '--grade-c'})), {legend:'#pfCoreLegend', aria:'核心与非核心软件数量', size:168, sw:22, clickTip:true,
+    selected: state.perf.core !== '全部' ? state.perf.core : null,
+    onClick: s => { togglePfCore(s.label); },
+    onCenterClick: () => { if (state.perf.core !== '全部'){ state.perf.core = '全部'; state.perf.pageNo = 1; renderPerfCards(); renderPerfTable(); $('#pfCoreBtn').classList.remove('active'); } }});
+}
+function togglePfDomain(label){
+  const st = state.perf;
+  st.domains.has(label) ? st.domains.delete(label) : st.domains.add(label);
+  st.pageNo = 1;
+  renderPerfCards(); renderPerfTable();
+  $('#pfDomainBtn').classList.toggle('active', st.domains.size > 0);
+}
+function togglePfCore(label){
+  const st = state.perf;
+  st.core = st.core === label ? '全部' : label;
+  st.pageNo = 1;
+  renderPerfCards(); renderPerfTable();
+  $('#pfCoreBtn').classList.toggle('active', st.core !== '全部');
+}
+function pfFiltered(){
+  const st = state.perf;
+  return PERF_ROWS.filter(r =>
+    (st.core === '全部' || r.core === st.core) &&
+    (st.domains.size === 0 || st.domains.has(r.domain)) &&
+    (!st.search || r.name.toLowerCase().includes(st.search.toLowerCase())));
+}
+function numCell(v){
+  if (v === null || v === undefined) return `<span class="num-empty">-</span>`;
+  const cls = v >= 1 ? 'num-pos' : 'num-neg';
+  return `<span class="num ${cls}">${v.toFixed(2)}</span>`;
+}
+function renderPerfTable(){
+  const st = state.perf;
+  let rows = pfFiltered();
+  /* 基线列排序：点击列头 降序 → 升序 → 恢复默认；空值恒排末尾 */
+  if (st.sort.key){
+    const k = st.sort.key, t = k === 'base' ? st.target1 : st.target2, dir = st.sort.dir;
+    rows = rows.slice().sort((a, b) => {
+      const va = pfVal(a, k, t), vb = pfVal(b, k, t);
+      if (va === null && vb === null) return 0;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      return dir === 'desc' ? vb - va : va - vb;
+    });
+  }
+  const pages = Math.max(1, Math.ceil(rows.length / st.pageSize));
+  st.pageNo = Math.min(st.pageNo, pages);
+  const pageRows = rows.slice((st.pageNo - 1) * st.pageSize, st.pageNo * st.pageSize);
+  let html = '';
+  pageRows.forEach(r => {
+    html += `<tr data-id="${r.id}">
+      <td>${r.core}</td>
+      <td>${esc(r.domain)}</td>
+      <td>${esc(r.name)}</td>
+      <td class="num">${esc(r.ver)}</td>
+      <td>${esc(r.spec)}</td>
+      <td>${esc(r.bench)}</td>
+      <td>${numCell(pfVal(r, 'base', st.target1))}</td>
+      <td>${numCell(pfVal(r, 'opt', st.target2))}</td>
+      <td>${r.date}</td>
+      <td class="col-op"><a class="olink" data-pfedit="${r.id}" href="javascript:void(0)">编辑</a></td>
+    </tr>`;
+  });
+  $('#pfTbody').innerHTML = html || `<tr><td colspan="10" style="text-align:center;padding:40px 0" class="muted">暂无匹配数据</td></tr>`;
+  $('#pfPager').innerHTML = pagerHtml(rows.length, st.pageNo, st.pageSize, 'perf');
+  $('#cmpSel1').textContent = st.target1;
+  $('#cmpSel2').textContent = st.target2;
+  const ind = (key, el) => { const active = st.sort.key === key; el.textContent = active ? (st.sort.dir === 'desc' ? '▼' : '▲') : '⇅'; el.classList.toggle('on', active); };
+  ind('base', $('.sort-ind[data-for="base"]'));
+  ind('opt', $('.sort-ind[data-for="opt"]'));
+}
+function pfSortToggle(key){
+  const s = state.perf.sort;
+  if (s.key !== key){ s.key = key; s.dir = 'desc'; }
+  else if (s.dir === 'desc'){ s.dir = 'asc'; }
+  else { s.key = null; s.dir = null; }
+  renderPerfTable();
+}
+
+/* ================= 表头筛选面板 ================= */
+function closePanels(){ $$('.filter-panel,.search-panel,.ver-dropdown,.export-menu,.dp-panel').forEach(p => p.remove()); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('.filter-panel,.search-panel,.ver-dropdown,.export-menu,.dp-panel,.th-icon,.o-select,.ver-more,.compare-bar,.dp-wrap')) closePanels();
+});
+function panelAt(anchor, html){
+  closePanels();
+  const wrap = anchor.closest('.th-sort') || anchor.parentElement;
+  wrap.style.position = 'relative';
+  const p = document.createElement('div');
+  p.className = anchor.classList.contains('search-trigger') ? 'search-panel' : 'filter-panel';
+  p.innerHTML = html;
+  wrap.appendChild(p);
+  return p;
+}
+function openMultiPanel(anchor, title, options, sel, onApply, domainLabel){
+  const html = `<label class="fp-item"><input type="checkbox" class="ck" data-all> 全部${title}</label>
+    <div class="fp-group">${domainLabel}</div>
+    ${options.map(o => `<label class="fp-item"><input type="checkbox" class="ck" data-val="${esc(o)}" ${sel.has(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}
+    <div class="fp-footer"><button class="btn btn--primary-text" data-act="ok" style="padding:4px 10px">筛选</button><button class="btn btn--text" data-act="reset" style="padding:4px 10px">重置</button></div>`;
+  const p = panelAt(anchor, html);
+  const all = $('[data-all]', p);
+  const boxes = $$('[data-val]', p);
+  const syncAll = () => {
+    const n = boxes.filter(b => b.checked).length;
+    all.checked = n === boxes.length; all.indeterminate = n > 0 && n < boxes.length;
+  };
+  syncAll();
+  if (sel.size === 0){ boxes.forEach(b => b.checked = true); all.checked = true; }
+  all.addEventListener('change', () => boxes.forEach(b => b.checked = all.checked));
+  boxes.forEach(b => b.addEventListener('change', syncAll));
+  $('[data-act="ok"]', p).addEventListener('click', () => {
+    const picked = new Set(boxes.filter(b => b.checked).map(b => b.dataset.val));
+    onApply(picked.size === boxes.length ? new Set() : picked);
+    closePanels();
+  });
+  $('[data-act="reset"]', p).addEventListener('click', () => { boxes.forEach(b => b.checked = true); onApply(new Set()); closePanels(); });
+}
+function openSinglePanel(anchor, title, options, current, onApply){
+  const html = options.map(o => `<div class="fp-item${o === current ? ' selected' : ''}" data-val="${esc(o)}">${esc(o)}</div>`).join('');
+  const p = panelAt(anchor, html);
+  $$('.fp-item', p).forEach(item => item.addEventListener('click', () => { onApply(item.dataset.val); closePanels(); }));
+}
+function openSearchPanel(anchor, current, onApply){
+  closePanels();
+  const wrap = anchor.closest('.th-sort');
+  wrap.style.position = 'relative';
+  const p = document.createElement('div');
+  p.className = 'search-panel';
+  p.innerHTML = `<div class="row"><div class="o-input" style="flex:1">${ICON_SEARCH}<input placeholder="请输入关键词" value="${esc(current)}" aria-label="搜索关键词"></div></div>
+    <div class="fp-footer"><button class="btn btn--primary-text" data-act="ok" style="padding:4px 10px">搜索</button><button class="btn btn--text" data-act="reset" style="padding:4px 10px">重置</button></div>`;
+  wrap.appendChild(p);
+  const input = $('input', p);
+  input.focus();
+  const apply = () => { onApply(input.value.trim()); closePanels(); };
+  $('[data-act="ok"]', p).addEventListener('click', apply);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') apply(); });
+  $('[data-act="reset"]', p).addEventListener('click', () => { input.value = ''; onApply(''); closePanels(); });
+}
+
+/* ================= 采集模拟（R-032 ~ R-036） ================= */
+function afterCollect(domain, rows){
+  const st = domain === 'kp' ? state.kp : state.asc;
+  st.collecting.clear();
+  rows.forEach(r => { r.lastEval = '2026/12/02'; });
+  const fails = rows.filter(r => domain === 'kp' && r.name === 'Julia');
+  const oks = rows.length - fails.length;
+  if (rows.length === 1){
+    const r = rows[0];
+    if (fails.length) showMessage('danger', `${r.name}采集失败：访问上游仓库超时，采集任务中止`);
+    else if (r.name === 'veRL') showMessage('success', `${r.name}采集成功：9个检查点结论已更新，最近评估刷新为2026-12-02`);
+    else showMessage('success', `${r.name}采集成功：检查点结论已更新，最近评估刷新为2026-12-02`);
+  } else {
+    if (fails.length) showMessage('danger', `批量采集完成：成功 ${oks} 个，失败 ${fails.length} 个（${fails.map(f => f.name).join('、')}）`);
+    else showMessage('success', `批量采集完成：${rows.length} 个软件采集成功，最近评估已刷新为2026-12-02`);
+  }
+  if (domain === 'kp'){ renderKpTable(); renderKpCards(); } else { renderAscTable(); renderAscCards(); }
+}
+function doCollect(r, domain){
+  const st = domain === 'kp' ? state.kp : state.asc;
+  if (st.collecting.has(r.id)) return;
+  st.collecting.add(r.id);
+  domain === 'kp' ? renderKpTable() : renderAscTable();
+  setTimeout(() => afterCollect(domain, [r]), 1600);
+}
+function doBatchCollect(domain){
+  const st = domain === 'kp' ? state.kp : state.asc;
+  const rows = (domain === 'kp' ? KP_ROWS : ASC_ROWS).filter(r => st.checked.has(r.id));
+  if (!rows.length) return;
+  rows.forEach(r => st.collecting.add(r.id));
+  domain === 'kp' ? renderKpTable() : renderAscTable();
+  setTimeout(() => { rows.forEach(r => st.checked.delete(r.id)); afterCollect(domain, rows); }, 1800);
+}
+/* ================= 弹框基建 ================= */
+function dlgShell(title, body, foot){
+  return `<div class="dlg__head"><div class="dlg__title">${title}</div><button class="dlg__close" data-close aria-label="关闭">${ICON_CLOSE}</button></div><div class="dlg__body">${body}</div>${foot ? `<div class="dlg__foot">${foot}</div>` : ''}`;
+}
+function openDlg(html, cls){ $('#dlgBox').className = 'dlg ' + (cls || ''); $('#dlgBox').innerHTML = html; $('#dlgMask').classList.add('open'); }
+function closeDlg(){ $('#dlgMask').classList.remove('open'); }
+$('#dlgMask').addEventListener('click', e => { if (e.target === e.currentTarget) closeDlg(); });
+$('#dlgBox').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeDlg(); });
+function confirmDlg(title, text, okLabel, onOk){
+  openDlg(dlgShell(esc(title), `<p style="text-align:center;padding:8px 0 16px">${esc(text)}</p>`,
+    `<button class="btn btn--outline" data-close>取消</button><button class="btn btn--solid" id="cfOk">${esc(okLabel)}</button>`));
+  $('#cfOk').addEventListener('click', () => { closeDlg(); onOk(); });
+}
+
+/* ================= 软件编辑弹框（R-039 ~ R-043） ================= */
+function swBodyHtml(r, temp){
+  const chipWl = temp.wl.map((v, i) => `<div class="chip"><span class="chip__text">${esc(v)}</span><span class="tag tag--pending">待采集</span><button class="icon-btn star" data-act2="star" aria-label="收藏">${ICON_STAR}</button><button class="icon-btn" data-act2="del" data-k="wl" data-i="${i}" aria-label="删除">${ICON_TRASH}</button></div>`).join('');
+  const chipAl = temp.al.map((v, i) => `<div class="chip"><span class="chip__text">${esc(v)}</span><button class="icon-btn" data-act2="del" data-k="al" data-i="${i}" aria-label="删除">${ICON_TRASH}</button></div>`).join('');
+  const chipFk = temp.fork.map((v, i) => `<div class="chip"><span class="chip__text">${esc(v)}</span><button class="icon-btn" data-act2="del" data-k="fork" data-i="${i}" aria-label="删除">${ICON_TRASH}</button></div>`).join('');
+  const chipMt = temp.mt.map((m, i) => `<div class="chip"><span class="chip__text">${esc(m[0])} ${esc(m[1])}</span><button class="icon-btn" data-act2="del" data-k="mt" data-i="${i}" aria-label="删除">${ICON_TRASH}</button></div>`).join('');
+  return `
+  <div class="f-section"><div class="f-section__title">白名单</div>
+    <div class="banner"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.6" fill="currentColor"/><path d="M7 6.2v3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="4.2" r="0.9" fill="#fff"/></svg>白名单中的版本在采集成功后进入表格子层级（成为新版本行，含全部检查点）。</div>
+    ${chipWl ? `<div class="chip-list">${chipWl}</div>` : ''}
+    <div class="entry-row wl-input"><div class="o-input"><input placeholder="请输入待采集版本号或待采集分支，如 v3.2.0 或 feature/ascend" aria-label="待采集版本号"></div><button class="btn btn--outline" data-act2="add-wl">新增</button></div>
+  </div>
+  <div class="f-section"><div class="f-section__title">别名</div>
+    <div class="banner"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.6" fill="currentColor"/><path d="M7 6.2v3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="4.2" r="0.9" fill="#fff"/></svg>别名用于增加采集路径</div>
+    ${chipAl ? `<div class="chip-list">${chipAl}</div>` : ''}
+    <div class="entry-row al-input"><div class="o-input"><input placeholder="请输入别名，如xxx" aria-label="别名"></div><button class="btn btn--outline" data-act2="add-al">新增</button></div>
+  </div>
+  <div class="f-section"><div class="f-section__title">Fork 仓链接</div>
+    <div class="banner"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.6" fill="currentColor"/><path d="M7 6.2v3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="4.2" r="0.9" fill="#fff"/></svg>录入后将使用该链接进行采集，原仓库链接不再使用</div>
+    ${chipFk ? `<div class="chip-list">${chipFk}</div>` : ''}
+    <div class="entry-row fk-input"><div class="o-input"><input placeholder="请输入 fork 仓链接" aria-label="Fork 仓链接"></div><button class="btn btn--outline" data-act2="add-fork">新增</button></div>
+  </div>
+  <div class="f-section"><div class="f-section__title">添加维护者</div>
+    <div class="banner"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.6" fill="currentColor"/><path d="M7 6.2v3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="4.2" r="0.9" fill="#fff"/></svg>该软件支持等级下降时，将会邮件通知维护人员</div>
+    ${chipMt ? `<div class="chip-list">${chipMt}</div>` : ''}
+    <div class="entry-row mt-input"><div class="o-input"><input placeholder="选择已有维护者或输入邮箱新增" aria-label="维护者"></div><button class="btn btn--outline" data-act2="add-mt">新增</button></div>
+  </div>`;
+}
+function openSwEdit(r, domain){
+  const temp = { wl: r.whitelist.slice(), al: r.aliases.slice(), fork: (r.forkList || []).slice(), mt: r.maintainers.map(m => m.slice()) };
+  openDlg(dlgShell('软件编辑', swBodyHtml(r, temp), `<button class="btn btn--solid" id="swSave">保存</button><button class="btn btn--outline" data-close>取消</button>`), '');
+  const box = $('#dlgBox');
+  box.onclick = e => {
+    const t = e.target.closest('[data-act2]');
+    if (!t) return;
+    const act = t.dataset.act2;
+    const val = sel => { const i = $(sel + ' input', box); const v = i.value.trim(); if (v) i.value = ''; return v; };
+    if (act === 'add-wl'){ const v = val('.wl-input'); if (v) temp.wl.push(v); }
+    if (act === 'add-al'){ const v = val('.al-input'); if (v) temp.al.push(v); }
+    if (act === 'add-fork'){ const v = val('.fk-input'); if (v) temp.fork.push(v); }
+    if (act === 'add-mt'){ const v = val('.mt-input'); if (v) temp.mt.push([v.split('@')[0] || v, v]); }
+    if (act === 'del'){ const i = +t.dataset.i; ({wl: () => temp.wl.splice(i, 1), al: () => temp.al.splice(i, 1), fork: () => temp.fork.splice(i, 1), mt: () => temp.mt.splice(i, 1)})[t.dataset.k](); }
+    $('.dlg__body', box).innerHTML = swBodyHtml(r, temp);
+  };
+  $('#swSave').addEventListener('click', () => {
+    r.whitelist = temp.wl.slice(); r.aliases = temp.al.slice(); r.forkList = temp.fork.slice(); r.maintainers = temp.mt.map(m => m.slice());
+    closeDlg(); showMessage('success', `${r.name} 软件编辑已保存`);
+  });
+}
+
+/* ================= 手动判定弹框（R-044 ~ R-046） ================= */
+function openManualDlg(r, domain){
+  const grades = domain === 'kp' ? KP_GRADES : ASC_GRADES;
+  const cur = r.grades[0];
+  const body = `<div class="banner"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.6" fill="currentColor"/><path d="M7 6.2v3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="4.2" r="0.9" fill="#fff"/></svg>结论修改保存后会立即生效！</div>
+    <div class="flex" style="gap:16px;margin:16px 0"><span style="color:var(--o-color-info2)">当前等级</span>
+    ${grades.map(g => `<label class="radio"><input type="radio" name="manual-grade" value="${g}" ${g === cur ? 'checked' : ''}>${g}</label>`).join('')}</div>
+    <div class="o-input o-input--block"><input placeholder="请输入修改原因" aria-label="修改原因"></div>`;
+  openDlg(dlgShell('手动判定', body, `<button class="btn btn--solid" id="mdSave">保存</button><button class="btn btn--outline" data-close>取消</button>`), '');
+  $('#mdSave').addEventListener('click', () => {
+    const sel = $('input[name="manual-grade"]:checked', $('#dlgBox'));
+    if (!sel) return;
+    const g = sel.value;
+    r.grades = [g]; r.mode = 'manual';
+    if (domain === 'asc') r.status = g === '不支持' ? '不达标' : '达标';
+    closeDlg();
+    domain === 'kp' ? (renderKpTable(), renderKpCards()) : (renderAscTable(), renderAscCards());
+    showMessage('success', `手动判定已生效：${r.name} 当前等级更新为「${g}」`);
+  });
+}
+
+/* ================= 链接来源弹框（R-031a） ================= */
+function openSrcDlg(r, domain, childName){
+  const data = getCheckData(r, domain, r.curVer);
+  const child = data.flatMap(c => c.children).find(ch => ch.name === childName);
+  const list = srcListOf(r, childName, child.sources);
+  const rows = list.map(s => `<tr><td><span class="url" title="${esc(s.url)}">${esc(s.url)}</span></td><td style="width:110px">${s.pass ? `<span class="status-ind status-ind--success" style="color:var(--o-color-success1)"><span class="dot"></span>通过</span>` : `<span class="status-ind status-ind--danger" style="color:var(--o-color-danger1)"><span class="dot"></span>不通过</span>`}</td></tr>`).join('');
+  openDlg(dlgShell('链接来源', `<table class="read-table"><thead><tr><th>链接来源</th><th style="width:110px">状态</th></tr></thead><tbody>${rows}</tbody></table>`), 'dlg--wide');
+}
+
+/* ================= 版本编辑弹框（R-047 ~ R-049） ================= */
+function openVerEdit(r, domain, childName){
+  const data = getCheckData(r, domain, r.curVer);
+  const child = data.flatMap(c => c.children).find(ch => ch.name === childName);
+  const srcs = srcListOf(r, childName, child.sources).map(s => ({url: s.url, pass: s.pass, on: true}));
+  const body = () => `<div class="banner"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.6" fill="currentColor"/><path d="M7 6.2v3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="4.2" r="0.9" fill="#fff"/></svg>来源启用/禁用状态变更不影响当前结论，仅在下次采集后按启用来源重新判定。</div>
+    <div class="flex" style="justify-content:space-between;margin:14px 0 10px"><b>${esc(childName)}</b><span class="flex" style="gap:10px"><span class="${child.pass ? '' : 'st-fail'}">${child.pass ? '通过' : '不通过'}</span><span class="switch on" id="veSwitch" role="switch" aria-checked="true" tabindex="0" aria-label="启用该检查项来源"></span></span></div>
+    <div class="o-input o-input--block" style="margin-bottom:12px"><input placeholder="请输入修改原因" aria-label="修改原因"></div>
+    <div id="veSrcList">${srcs.map((s, i) => `<div class="src-row"><span class="url" title="${esc(s.url)}">${esc(s.url)}</span><span class="rd-group"><label class="radio"><input type="radio" name="ve-src-${i}" value="on" ${s.on ? 'checked' : ''}>启用</label><label class="radio"><input type="radio" name="ve-src-${i}" value="off" ${!s.on ? 'checked' : ''}>禁用</label></span></div>`).join('')}</div>
+    <div class="entry-row" style="margin-top:12px"><div class="o-input"><input placeholder="请输入来源链接" aria-label="来源链接"></div><button class="btn btn--outline" id="veAdd">新增</button></div>`;
+  openDlg(dlgShell('版本编辑', body(), `<button class="btn btn--solid" id="veSave">保存</button><button class="btn btn--outline" data-close>取消</button>`), '');
+  const box = $('#dlgBox');
+  $('#veSwitch', box).addEventListener('click', function(){ this.classList.toggle('on'); this.setAttribute('aria-checked', this.classList.contains('on')); });
+  $('#veAdd', box).addEventListener('click', () => {
+    const v = $('#veAdd', box).previousElementSibling.querySelector('input').value.trim();
+    if (v){ srcs.push({url: v, pass: true, on: true}); $('.dlg__body', box).innerHTML = body(); bindSwitch(); }
+  });
+  function bindSwitch(){ const sw = $('#veSwitch', box); if (sw) sw.onclick = function(){ this.classList.toggle('on'); this.setAttribute('aria-checked', this.classList.contains('on')); }; }
+  $('#veSave', box).addEventListener('click', () => { closeDlg(); showMessage('success', '版本编辑已保存：来源变更将在下次采集后生效'); });
+}
+
+/* ================= 日期选择器（ODatePicker 形态：输入框 + 日历下拉面板；生产实现映射 @opensig/opendesign 的 ODatePicker） ================= */
+const ICON_CAL = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1.8" y="2.8" width="10.4" height="9.4" rx="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M1.8 5.6h10.4M4.6 1.6v2.4M9.4 1.6v2.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+function attachDatePicker(wrap, opts){
+  const input = $('input', wrap);
+  let panel = null, view = null;
+  const today = new Date();
+  function render(){
+    const y = view.y, m = view.m;
+    const startWd = (new Date(y, m, 1).getDay() + 6) % 7;
+    const daysIn = new Date(y, m + 1, 0).getDate();
+    const prevDays = new Date(y, m, 0).getDate();
+    let cells = '';
+    ['一','二','三','四','五','六','日'].forEach(w => cells += `<span class="wd">${w}</span>`);
+    for (let i = startWd - 1; i >= 0; i--) cells += `<span class="day dim">${prevDays - i}</span>`;
+    for (let d = 1; d <= daysIn; d++){
+      const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      cells += `<span class="day${input.value === iso ? ' sel' : ''}" data-d="${iso}">${d}</span>`;
+    }
+    const total = startWd + daysIn;
+    for (let i = 1; total + i <= 42; i++) cells += `<span class="day dim">${i}</span>`;
+    panel.innerHTML = `<div class="dp-head"><span class="dp-nav" data-nav="-1" role="button" aria-label="上个月">‹</span><b>${y} 年 ${m + 1} 月</b><span class="dp-nav" data-nav="1" role="button" aria-label="下个月">›</span></div><div class="dp-grid">${cells}</div><div class="dp-foot"><button class="btn btn--text" data-clear style="padding:2px 8px">清除</button></div>`;
+  }
+  function close(){ if (panel){ panel.remove(); panel = null; } }
+  function open(){
+    closePanels();
+    panel = document.createElement('div');
+    panel.className = 'dp-panel';
+    view = input.value ? {y: +input.value.slice(0, 4), m: +input.value.slice(5, 7) - 1} : {y: today.getFullYear(), m: today.getMonth()};
+    wrap.appendChild(panel);
+    render();
+    panel.addEventListener('click', e => {
+      e.stopPropagation();
+      const nav = e.target.closest('[data-nav]');
+      if (nav){ view.m += +nav.dataset.nav; if (view.m < 0){ view.m = 11; view.y--; } if (view.m > 11){ view.m = 0; view.y++; } render(); return; }
+      const day = e.target.closest('[data-d]');
+      if (day){ input.value = day.dataset.d; close(); if (opts.onChange) opts.onChange(input.value); return; }
+      if (e.target.closest('[data-clear]')){ input.value = ''; close(); if (opts.onChange) opts.onChange(''); return; }
+    });
+  }
+  wrap.addEventListener('click', e => { e.stopPropagation(); panel ? close() : open(); });
+}
+function dpField(id, label, value){
+  return `<span class="flex" style="gap:6px"><span class="muted small">${label}</span><span class="dp-wrap o-input" style="width:150px"><input id="${id}" readonly placeholder="请选择日期" value="${value}" aria-label="${label}">${ICON_CAL}</span></span>`;
+}
+
+/* ================= 操作日志 / 通知历史弹框（R-050 ~ R-056） ================= */
+function openLogDlg(){
+  const f = {start: '', end: '', op: '', type: '', result: ''};
+  const rowsHtml = () => LOG_ROWS.filter(r =>
+    (!f.start || r[1] >= f.start) && (!f.end || r[1] <= f.end + 'T23:59:59') &&
+    (!f.op || r[2] === f.op) && (!f.type || r[3] === f.type) && (!f.result || r[7] === f.result))
+    .map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td><td><span class="result-tag result-tag--${r[7] === 'success' ? 'success' : 'danger'}">${r[7] === 'success' ? 'success' : 'failed'}</span></td></tr>`).join('');
+  const body = () => `<div class="flex" style="flex-wrap:wrap;gap:12px;margin-bottom:14px">
+    ${dpField('lgStart', '开始时间', f.start)}
+    ${dpField('lgEnd', '结束时间', f.end)}
+    <!-- 交互：查询 / 重置为文字操作，紧跟时间筛选器 -->
+    <a class="olink" id="lgQuery" href="javascript:void(0)">查询</a>
+    <a class="olink" id="lgReset" href="javascript:void(0)">重置</a>
+    <span style="flex:1"></span>
+    <button class="btn btn--outline" id="lgExport" style="padding:6px 16px">导出 CSV</button></div>
+    <table class="read-table"><thead><tr><th>编号</th><th>时间</th><th><span class="th-sort" style="position:relative">操作人 <span class="th-icon" id="lgOpBtn" role="button" tabindex="0" aria-label="筛选操作人">${ICON_SEARCH}</span></span></th><th><span class="th-sort" style="position:relative">操作类型 <span class="th-icon" id="lgTypeBtn" role="button" tabindex="0" aria-label="筛选操作类型">${ICON_FUNNEL}</span></span></th><th>操作行为</th><th>对象类型</th><th>对象名</th><th><span class="th-sort" style="position:relative">结果 <span class="th-icon" id="lgResBtn" role="button" tabindex="0" aria-label="筛选结果">${ICON_FUNNEL}</span></span></th></tr></thead><tbody>${rowsHtml()}</tbody></table>`;
+  openDlg(dlgShell('操作日志', body()), 'dlg--full');
+  const box = $('#dlgBox');
+  const rerender = () => { $('.dlg__body', box).innerHTML = body(); bind(); };
+  function bind(){
+    attachDatePicker($('#lgStart', box).parentElement, {onChange: v => { f.start = v; }});
+    attachDatePicker($('#lgEnd', box).parentElement, {onChange: v => { f.end = v; }});
+    $('#lgQuery', box).addEventListener('click', () => rerender());
+    $('#lgReset', box).addEventListener('click', () => { f.start = f.end = f.op = f.type = f.result = ''; rerender(); });
+    $('#lgExport', box).addEventListener('click', () => showToast('已导出 CSV（演示）'));
+    $('#lgOpBtn', box).addEventListener('click', e => { e.stopPropagation(); openSearchPanel($('#lgOpBtn', box), f.op, v => { f.op = v; rerender(); }); });
+    $('#lgTypeBtn', box).addEventListener('click', e => { e.stopPropagation(); openSinglePanel($('#lgTypeBtn', box), '操作类型', ['全部', '别名', '关注版本', '采集触发', 'Fork链接', '检查点来源', '认证'], f.type || '全部', v => { f.type = v === '全部' ? '' : v; rerender(); }); });
+    $('#lgResBtn', box).addEventListener('click', e => { e.stopPropagation(); openSinglePanel($('#lgResBtn', box), '结果', ['全部', 'success', 'failed'], f.result || '全部', v => { f.result = v === '全部' ? '' : v; rerender(); }); });
+  }
+  bind();
+}
+function openNotifyDlg(){
+  const f = {start: '', end: '', soft: '', dom: '', type: '', status: ''};
+  const stTag = s => s === '待发送' ? '<span class="result-tag result-tag--info">待发送</span>' : s === '已发送' ? '<span class="result-tag result-tag--success">已发送</span>' : '<span class="result-tag result-tag--neutral">跳过（无维护者）</span>';
+  const rowsHtml = () => NOTIFY_ROWS.filter(r =>
+    (!f.start || r[8].replace(' ', 'T') >= f.start) && (!f.end || r[8].replace(' ', 'T') <= f.end + 'T23:59:59') &&
+    (!f.soft || r[1].toLowerCase().includes(f.soft.toLowerCase())) && (!f.dom || r[2] === f.dom) && (!f.type || r[4] === f.type) && (!f.status || r[5] === f.status))
+    .map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${stTag(r[5])}</td><td>${esc(r[6])}</td><td>${r[7]}</td><td>${r[8]}</td></tr>`).join('');
+  const body = () => `<div class="flex" style="flex-wrap:wrap;gap:12px;margin-bottom:14px">
+    ${dpField('ntStart', '开始时间', f.start)}
+    ${dpField('ntEnd', '结束时间', f.end)}
+    <a class="olink" id="ntQuery" href="javascript:void(0)">查询</a>
+    <a class="olink" id="ntReset" href="javascript:void(0)">重置</a>
+    <span style="flex:1"></span>
+    <button class="btn btn--outline" id="ntExport" style="padding:6px 16px">导出CSV</button></div>
+    <table class="read-table"><thead><tr><th>编号</th><th><span class="th-sort" style="position:relative">软件 <span class="th-icon" id="ntSoftBtn" role="button" tabindex="0" aria-label="搜索软件">${ICON_SEARCH}</span></span></th><th><span class="th-sort" style="position:relative">域 <span class="th-icon" id="ntDomBtn" role="button" tabindex="0" aria-label="筛选域">${ICON_FUNNEL}</span></span></th><th>版本</th><th><span class="th-sort" style="position:relative">通知类型 <span class="th-icon" id="ntTypeBtn" role="button" tabindex="0" aria-label="筛选通知类型">${ICON_FUNNEL}</span></span></th><th><span class="th-sort" style="position:relative">状态 <span class="th-icon" id="ntStBtn" role="button" tabindex="0" aria-label="筛选状态">${ICON_FUNNEL}</span></span></th><th>失败原因</th><th>收件人数</th><th>发送时间</th></tr></thead><tbody>${rowsHtml()}</tbody></table>`;
+  openDlg(dlgShell('通知历史', body()), 'dlg--full');
+  const box = $('#dlgBox');
+  const rerender = () => { $('.dlg__body', box).innerHTML = body(); bind(); };
+  function bind(){
+    attachDatePicker($('#ntStart', box).parentElement, {onChange: v => { f.start = v; }});
+    attachDatePicker($('#ntEnd', box).parentElement, {onChange: v => { f.end = v; }});
+    $('#ntQuery', box).addEventListener('click', () => rerender());
+    $('#ntReset', box).addEventListener('click', () => { f.start = f.end = f.soft = f.dom = f.type = f.status = ''; rerender(); });
+    $('#ntExport', box).addEventListener('click', () => showToast('已导出 CSV（演示）'));
+    $('#ntSoftBtn', box).addEventListener('click', e => { e.stopPropagation(); openSearchPanel($('#ntSoftBtn', box), f.soft, v => { f.soft = v; rerender(); }); });
+    $('#ntDomBtn', box).addEventListener('click', e => { e.stopPropagation(); openSinglePanel($('#ntDomBtn', box), '域', ['全部', '鲲鹏', '昇腾'], f.dom || '全部', v => { f.dom = v === '全部' ? '' : v; rerender(); }); });
+    $('#ntTypeBtn', box).addEventListener('click', e => { e.stopPropagation(); openSinglePanel($('#ntTypeBtn', box), '通知类型', ['全部', '等级下降', '测试不通过'], f.type || '全部', v => { f.type = v === '全部' ? '' : v; rerender(); }); });
+    $('#ntStBtn', box).addEventListener('click', e => { e.stopPropagation(); openSinglePanel($('#ntStBtn', box), '状态', ['全部', '待发送', '已发送', '跳过（无维护者）'], f.status || '全部', v => { f.status = v === '全部' ? '' : v; rerender(); }); });
+  }
+  bind();
+}
+
+/* ================= 校验结果弹框（R-057 ~ R-060） ================= */
+function openVerifyDlg(){
+  const body = `<div class="verify-grid">
+    <div class="verify-card"><div class="verify-card__title">检查点核验分布</div><div class="donut-row" style="justify-content:center"><div id="vfDonut1"></div><div class="legend" id="vfLegend1" style="min-width:150px"></div></div><div class="verify-card__rate">检查点校验通过率<b>${VERIFY.pointRate}%</b>共 ${VERIFY.pointTotal} 个</div></div>
+    <div class="verify-card"><div class="verify-card__title">软件核验通过率</div><div class="donut-row" style="justify-content:center"><div id="vfDonut2"></div><div class="legend" id="vfLegend2" style="min-width:150px"></div></div><div class="verify-card__rate">软件校验通过率<b>${VERIFY.softRate}%</b>共 ${VERIFY.softTotal} 个</div></div>
+  </div>
+  <div class="mt16"><div class="f-section__title">各检查类型校验通过率</div>
+    <table class="type-table"><thead><tr><th>检查类型</th><th>通过率</th><th>通过/总数</th></tr></thead><tbody>${VERIFY.types.map(t => `<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join('')}</tbody></table></div>
+  <div class="sum-block"><h4>主要问题：</h4><ol>${VERIFY.problems.map(p => `<li>${p}</li>`).join('')}</ol></div>
+  <div class="sum-block"><h4>改进建议：</h4><ol>${VERIFY.advices.map(p => `<li>${p}</li>`).join('')}</ol></div>`;
+  openDlg(dlgShell('校验结果', body), 'dlg--wide');
+  renderDonut($('#vfDonut1'), VERIFY.points.map(p => ({label: p[0], value: p[1], colorVar: p[2]})), {legend: '#vfLegend1', size: 132, sw: 18, center: false, aria: '检查点核验分布'});
+  renderDonut($('#vfDonut2'), VERIFY.soft.map(p => ({label: p[0], value: p[1], colorVar: p[2]})), {legend: '#vfLegend2', size: 132, sw: 18, center: false, aria: '软件核验通过率'});
+}
+
+/* ================= 维护者目录管理弹框（R-038 ~ R-038c） ================= */
+let mtTemp = null, mtAdding = false, mtEditing = -1, mtSel = new Set();
+function openMaintDlg(){
+  mtTemp = MAINTAINERS.map(m => ({...m}));
+  mtAdding = false; mtEditing = -1; mtSel = new Set();
+  openDlg(dlgShell('维护者目录管理', maintBody(), ''), 'dlg--wide');
+  bindMaint();
+}
+function maintBody(){
+  const addRow = mtAdding ? `<div class="entry-row" style="margin-bottom:14px;flex-wrap:wrap">
+    <div class="o-input" style="flex:1;min-width:120px"><input id="mtName" placeholder="姓名" aria-label="姓名"></div>
+    <div class="o-input" style="flex:1;min-width:160px"><input id="mtEmail" placeholder="邮箱" aria-label="邮箱"></div>
+    <div class="o-input" style="flex:1.4;min-width:200px">${ICON_SEARCH}<input id="mtSoft" placeholder="搜索软件名，选择要绑定的软件" aria-label="搜索软件名"></div>
+    <button class="btn btn--solid" id="mtConfirm" style="padding:6px 16px">确认新增</button>
+    <button class="btn btn--outline" id="mtCancel" style="padding:6px 16px">取消</button></div>` : '';
+  const rows = mtTemp.map((m, i) => {
+    const ck = `<td style="text-align:center;width:40px"><input type="checkbox" class="ck mt-ck" data-i="${i}" ${mtSel.has(m.name) ? 'checked' : ''} aria-label="选择 ${esc(m.name)}"></td>`;
+    if (i === mtEditing) return `<tr>${ck}<td><input class="mt-ed" data-k="name" value="${esc(m.name)}" style="width:110px;height:30px;border:1px solid var(--o-color-control1);border-radius:4px;padding:0 6px"></td><td><input class="mt-ed" data-k="email" value="${esc(m.email)}" style="width:190px;height:30px;border:1px solid var(--o-color-control1);border-radius:4px;padding:0 6px"></td><td><input class="mt-ed" data-k="count" value="${m.count}" style="width:70px;height:30px;border:1px solid var(--o-color-control1);border-radius:4px;padding:0 6px"></td><td><input class="mt-ed" data-k="note" value="${esc(m.note)}" style="width:110px;height:30px;border:1px solid var(--o-color-control1);border-radius:4px;padding:0 6px"></td><td><a class="olink" data-mtsave="${i}" href="javascript:void(0)">保存</a><a class="olink" data-mtcancel href="javascript:void(0)">取消</a></td></tr>`;
+    return `<tr>${ck}<td>${esc(m.name)}</td><td>${esc(m.email)}</td><td>${m.count}</td><td>${esc(m.note)}</td><td><a class="olink" data-mtedit="${i}" href="javascript:void(0)">编辑</a><a class="olink" data-mtdel="${i}" href="javascript:void(0)" style="color:var(--o-color-danger1)">删除</a></td></tr>`;
+  }).join('');
+  return `<div class="flex" style="margin-bottom:14px"><button class="btn btn--solid" id="mtAdd">新增维护者</button><span style="flex:1"></span><a class="olink" id="mtBatchDel" href="javascript:void(0)" style="color:var(--o-color-danger1);${mtSel.size ? '' : 'visibility:hidden'}">批量删除</a></div>${addRow}
+    <table class="read-table"><thead><tr><th style="width:40px;text-align:center"><input type="checkbox" class="ck" id="mtAll" ${mtSel.size > 0 && mtSel.size === mtTemp.length ? 'checked' : ''} aria-label="全选维护者"></th><th>姓名</th><th>邮箱</th><th>维护软件</th><th>备注</th><th style="width:130px">操作</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="pagination"><span class="pg-total">共 ${mtTemp.length} 条</span><span class="o-select" style="height:28px;font-size:var(--o-font_size-tip1)">20条/页</span><button class="pg-btn" disabled>‹</button><button class="pg-btn current">1</button><button class="pg-btn" disabled>›</button><span class="pg-jump">前往 <input value="1" aria-label="跳转到页"></span></div>`;
+}
+function bindMaint(){
+  const box = $('#dlgBox');
+  $('#mtAdd', box).addEventListener('click', () => { mtAdding = !mtAdding; mtEditing = -1; $('.dlg__body', box).innerHTML = maintBody(); bindMaint(); });
+  const conf = $('#mtConfirm', box);
+  if (conf) conf.addEventListener('click', () => {
+    const name = $('#mtName', box).value.trim(), email = $('#mtEmail', box).value.trim();
+    if (!name || !email){ showToast('请填写姓名与邮箱'); return; }
+    mtTemp.push({name, email, count: 0, note: '--'});
+    mtAdding = false; $('.dlg__body', box).innerHTML = maintBody(); bindMaint();
+    showMessage('success', `维护者 ${name} 已新增`);
+  });
+  const canc = $('#mtCancel', box);
+  if (canc) canc.addEventListener('click', () => { mtAdding = false; $('.dlg__body', box).innerHTML = maintBody(); bindMaint(); });
+  $('#mtAll', box).addEventListener('change', e => {
+    mtSel = e.target.checked ? new Set(mtTemp.map(m => m.name)) : new Set();
+    $('.dlg__body', box).innerHTML = maintBody(); bindMaint();
+  });
+  $$('.mt-ck', box).forEach(ck => ck.addEventListener('change', () => {
+    const m = mtTemp[+ck.dataset.i];
+    ck.checked ? mtSel.add(m.name) : mtSel.delete(m.name);
+    $('.dlg__body', box).innerHTML = maintBody(); bindMaint();
+  }));
+  const bd = $('#mtBatchDel', box);
+  if (bd) bd.addEventListener('click', () => {
+    const names = Array.from(mtSel);
+    confirmDlg('批量删除维护者', `确认删除选中的 ${names.length} 名维护者？已关联软件的绑定关系将同步解除。`, '批量删除', () => {
+      mtTemp = mtTemp.filter(m => !mtSel.has(m.name));
+      mtSel = new Set();
+      $('.dlg__body', box).innerHTML = maintBody(); bindMaint();
+      showMessage('success', `已删除 ${names.length} 名维护者`);
+    });
+  });
+  $$('[data-mtedit]', box).forEach(a => a.addEventListener('click', () => { mtEditing = +a.dataset.mtedit; $('.dlg__body', box).innerHTML = maintBody(); bindMaint(); }));
+  $$('[data-mtsave]', box).forEach(a => a.addEventListener('click', () => {
+    const i = +a.dataset.mtsave;
+    $$('.mt-ed', box).forEach(inp => { const k = inp.dataset.k; mtTemp[i][k] = k === 'count' ? (parseInt(inp.value) || 0) : inp.value; });
+    mtEditing = -1; $('.dlg__body', box).innerHTML = maintBody(); bindMaint();
+    showMessage('success', '维护者信息已更新');
+  }));
+  $$('[data-mtcancel]', box).forEach(a => a.addEventListener('click', () => { mtEditing = -1; $('.dlg__body', box).innerHTML = maintBody(); bindMaint(); }));
+  $$('[data-mtdel]', box).forEach(a => a.addEventListener('click', () => {
+    const i = +a.dataset.mtdel;
+    confirmDlg('删除维护者', `确认删除维护者「${mtTemp[i].name}」？已关联软件的绑定关系将同步解除。`, '删除', () => {
+      const name = mtTemp[i].name; mtTemp.splice(i, 1);
+      $('.dlg__body', box).innerHTML = maintBody(); bindMaint();
+      showMessage('success', `维护者 ${name} 已删除`);
+    });
+  }));
+}
+
+/* ================= 性能看板编辑弹框（R-071） ================= */
+function openPerfEdit(r){
+  const ro = (k, v) => `<div class="ro-field"><span class="k">${k}</span><span>${esc(v)}</span></div>`;
+  const b = pfVal(r, 'base', state.perf.target1), o = pfVal(r, 'opt', state.perf.target2);
+  const body = `${ro('领域', r.domain)}${ro('开源软件名称', r.name)}${ro('版本号', r.ver)}${ro('测试规格', r.spec)}${ro('BenchMark', r.bench)}${ro(`开箱基线 Base（vs ${state.perf.target1}）`, b === null ? '-' : b.toFixed(2))}${ro(`开箱基线 Optimized（vs ${state.perf.target2}）`, o === null ? '-' : o.toFixed(2))}${ro('检测时间', r.date)}
+    <div class="flex" style="gap:16px;margin:14px 0 4px"><span style="color:var(--o-color-info2)">核心</span>
+    <label class="radio"><input type="radio" name="pf-core" value="核心" ${r.core === '核心' ? 'checked' : ''}>核心</label>
+    <label class="radio"><input type="radio" name="pf-core" value="非核心" ${r.core === '非核心' ? 'checked' : ''}>非核心</label>
+    <span class="muted small">仅「核心」字段可更改，其余字段只读</span></div>`;
+  openDlg(dlgShell('性能编辑', body, `<button class="btn btn--solid" id="pfSave">保存</button><button class="btn btn--outline" data-close>取消</button>`), '');
+  $('#pfSave').addEventListener('click', () => {
+    const sel = $('input[name="pf-core"]:checked', $('#dlgBox'));
+    r.core = sel ? sel.value : r.core;
+    closeDlg(); renderPerfTable();
+    showMessage('success', `${r.name} 已标记为「${r.core}」`);
+  });
+}
+/* ================= 页面切换（R-002 / R-062） ================= */
+function goto(page){
+  state.page = page;
+  $$('.page').forEach(p => p.classList.remove('current'));
+  const target = $('#page-' + page);
+  if (target) target.classList.add('current');
+  $('#navKp').classList.toggle('active', page.indexOf('kp') === 0);
+  $('#navAsc').classList.toggle('active', page === 'ascend');
+  $$('#menuKp button').forEach(b => b.classList.toggle('current', b.dataset.goto === page));
+  closePanels(); hideTip();
+  window.scrollTo(0, 0);
+}
+
+/* ================= 主事件委托 ================= */
+function rowById(id){ return KP_ROWS.find(r => r.id === id) || ASC_ROWS.find(r => r.id === id); }
+function domainOf(id){ return KP_ROWS.some(r => r.id === id) ? 'kp' : 'asc'; }
+function stOf(domain){ return domain === 'kp' ? state.kp : state.asc; }
+function skeletonHtml(){ return `<div class="skeleton"><div class="skel" style="width:22%"></div><div class="skel" style="width:96%"></div><div class="skel" style="width:88%"></div><div class="skel" style="width:64%"></div><div class="skel" style="width:40%;margin-bottom:0"></div></div>`; }
+function renderTable(domain){ domain === 'kp' ? renderKpTable() : renderAscTable(); }
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const collect = t.closest('[data-collect]');
+  if (collect){ const r = rowById(collect.dataset.collect); doCollect(r, domainOf(r.id)); return; }
+  const edit = t.closest('[data-edit]');
+  if (edit){ const r = rowById(edit.dataset.edit); openSwEdit(r, domainOf(r.id)); return; }
+  const pfedit = t.closest('[data-pfedit]');
+  if (pfedit){ openPerfEdit(PERF_ROWS.find(r => r.id === pfedit.dataset.pfedit)); return; }
+  const exp = t.closest('[data-exp]');
+  if (exp){
+    const id = exp.dataset.exp, domain = domainOf(id), st = stOf(domain), r = rowById(id);
+    const was = st.expanded.has(id);
+    if (was) st.expanded.delete(id); else st.expanded.add(id);
+    renderTable(domain);
+    if (!was) setTimeout(() => { st.loadedVer[id] = r.curVer; const box = $('#sub-' + id); if (box) box.innerHTML = subContentHtml(r, domain); }, 500);
+    return;
+  }
+  const ver = t.closest('[data-ver]');
+  if (ver){
+    const r = rowById(ver.dataset.row), domain = ver.dataset.domain, st = stOf(domain);
+    if (r.curVer === ver.dataset.ver) return;
+    r.curVer = ver.dataset.ver;
+    const box = $('#sub-' + r.id);
+    if (box){ box.innerHTML = skeletonHtml(); setTimeout(() => { st.loadedVer[r.id] = r.curVer; box.innerHTML = subContentHtml(r, domain); }, 450); }
+    return;
+  }
+  const verm = t.closest('[data-vermore]');
+  if (verm){
+    closePanels();
+    const r = rowById(verm.dataset.vermore), domain = verm.dataset.domain;
+    const p = document.createElement('div');
+    p.className = 'filter-panel ver-dropdown';
+    p.innerHTML = r.versions.map(v => `<div class="fp-item${v === r.curVer ? ' selected' : ''}" data-vv="${esc(v)}">${esc(v)}</div>`).join('');
+    verm.parentElement.style.position = 'relative';
+    verm.parentElement.appendChild(p);
+    $$('.fp-item', p).forEach(i => i.addEventListener('click', ev => {
+      ev.stopPropagation();
+      r.curVer = i.dataset.vv; closePanels();
+      const st = stOf(domain); const box = $('#sub-' + r.id);
+      if (box){ box.innerHTML = skeletonHtml(); setTimeout(() => { st.loadedVer[r.id] = r.curVer; box.innerHTML = subContentHtml(r, domain); }, 450); }
+    }));
+    return;
+  }
+  const cat = t.closest('[data-cat]');
+  if (cat){
+    const st = stOf(cat.dataset.domain), r = rowById(cat.dataset.row);
+    const k = cat.dataset.cat;
+    st.catsOpen.has(k) ? st.catsOpen.delete(k) : st.catsOpen.add(k);
+    const box = $('#sub-' + r.id);
+    if (box) box.innerHTML = subContentHtml(r, cat.dataset.domain);
+    return;
+  }
+  const src = t.closest('[data-src]');
+  if (src){ const r = rowById(src.dataset.row); openSrcDlg(r, src.dataset.domain, src.dataset.src); return; }
+  const vedit = t.closest('[data-vedit]');
+  if (vedit){ const r = rowById(vedit.dataset.row); openVerEdit(r, vedit.dataset.domain, vedit.dataset.vedit); return; }
+  const pg = t.closest('[data-pg]');
+  if (pg && !pg.disabled){
+    const id = pg.dataset.pager, p = +pg.dataset.pg;
+    if (id === 'kp'){ state.kp.pageNo = p; renderKpTable(); }
+    else if (id === 'asc'){ state.asc.pageNo = p; renderAscTable(); }
+    else if (id === 'perf'){ state.perf.pageNo = p; renderPerfTable(); }
+    return;
+  }
+  const ps = t.closest('[data-psize]');
+  if (ps){
+    closePanels();
+    const id = ps.dataset.psize;
+    const p = document.createElement('div');
+    p.className = 'filter-panel';
+    p.innerHTML = [10, 20, 50].map(n => `<div class="fp-item" data-n="${n}">${n}条/页</div>`).join('');
+    ps.parentElement.style.position = 'relative';
+    ps.parentElement.appendChild(p);
+    $$('.fp-item', p).forEach(i => i.addEventListener('click', () => {
+      closePanels();
+      const n = +i.dataset.n;
+      if (id === 'kp'){ state.kp.pageSize = n; state.kp.pageNo = 1; renderKpTable(); }
+      else if (id === 'asc'){ state.asc.pageSize = n; state.asc.pageNo = 1; renderAscTable(); }
+      else if (id === 'perf'){ state.perf.pageSize = n; state.perf.pageNo = 1; renderPerfTable(); }
+    }));
+    return;
+  }
+  if (t.closest('#cmpHint')){ /* hover 已处理，点击无额外动作 */ }
+});
+
+/* 勾选 */
+document.addEventListener('change', e => {
+  const ck = e.target;
+  if (ck.classList && ck.classList.contains('row-ck')){
+    const st = stOf(domainOf(ck.dataset.id));
+    ck.checked ? st.checked.add(ck.dataset.id) : st.checked.delete(ck.dataset.id);
+    renderTable(domainOf(ck.dataset.id));
+    return;
+  }
+  if (ck.id === 'kpCheckAll' || ck.id === 'ascCheckAll'){
+    const domain = ck.id === 'kpCheckAll' ? 'kp' : 'asc';
+    const st = stOf(domain);
+    const rows = domain === 'kp' ? kpFiltered() : ascFiltered();
+    const pageIds = rows.slice((st.pageNo - 1) * st.pageSize, st.pageNo * st.pageSize).map(r => r.id);
+    pageIds.forEach(id => ck.checked ? st.checked.add(id) : st.checked.delete(id));
+    renderTable(domain);
+    return;
+  }
+  if (ck.name && ck.name.indexOf('mode-') === 0){
+    const id = ck.name.slice(5), r = rowById(id), domain = domainOf(id);
+    if (ck.value === 'auto'){ r.mode = 'auto'; const box = $('#sub-' + id); if (box) box.innerHTML = subContentHtml(r, domain); }
+    else {
+      ck.checked = false;
+      const auto = $(`input[name="${ck.name}"][value="auto"]`);
+      if (auto) auto.checked = true;
+      openManualDlg(r, domain);
+    }
+  }
+});
+
+/* 跳页 */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.jump !== undefined){
+    const id = e.target.dataset.jump;
+    const p = Math.max(1, parseInt(e.target.value, 10) || 1);
+    if (id === 'kp'){ state.kp.pageNo = p; renderKpTable(); }
+    else if (id === 'asc'){ state.asc.pageNo = p; renderAscTable(); }
+    else if (id === 'perf'){ state.perf.pageNo = p; renderPerfTable(); }
+  }
+});
+
+/* 表头筛选触发 */
+$('#kpSearchBtn').addEventListener('click', e => { e.stopPropagation(); openSearchPanel(e.currentTarget, state.kp.search, v => { state.kp.search = v; state.kp.pageNo = 1; renderKpTable(); $('#kpSearchBtn').classList.toggle('active', !!v); }); });
+$('#kpGradeBtn').addEventListener('click', e => { e.stopPropagation(); openMultiPanel(e.currentTarget, '等级', KP_GRADES, state.kp.gradeSel, sel => { state.kp.gradeSel = sel; state.kp.pageNo = 1; renderKpCards(); renderKpTable(); $('#kpGradeBtn').classList.toggle('active', sel.size > 0); }, '鲲鹏'); });
+$('#ascSearchBtn').addEventListener('click', e => { e.stopPropagation(); openSearchPanel(e.currentTarget, state.asc.search, v => { state.asc.search = v; state.asc.pageNo = 1; renderAscTable(); $('#ascSearchBtn').classList.toggle('active', !!v); }); });
+$('#ascStatusBtn').addEventListener('click', e => { e.stopPropagation(); openSinglePanel(e.currentTarget, '状态', ['全部状态', '达标', '不达标'], state.asc.statusSel || '全部状态', v => { state.asc.statusSel = v === '全部状态' ? '' : v; state.asc.pageNo = 1; renderAscTable(); $('#ascStatusBtn').classList.toggle('active', !!state.asc.statusSel); }); });
+$('#ascGradeBtn').addEventListener('click', e => { e.stopPropagation(); openMultiPanel(e.currentTarget, '等级', ASC_GRADES, state.asc.gradeSel, sel => { state.asc.gradeSel = sel; state.asc.pageNo = 1; renderAscCards(); renderAscTable(); $('#ascGradeBtn').classList.toggle('active', sel.size > 0); }, '昇腾'); });
+$('#pfCoreBtn').addEventListener('click', e => { e.stopPropagation(); openSinglePanel(e.currentTarget, '核心', ['全部', '核心', '非核心'], state.perf.core, v => { state.perf.core = v; state.perf.pageNo = 1; renderPerfTable(); $('#pfCoreBtn').classList.toggle('active', v !== '全部'); }); });
+$('#pfDomainBtn').addEventListener('click', e => { e.stopPropagation(); openMultiPanel(e.currentTarget, '领域', PERF_DOMAINS, state.perf.domains, sel => { state.perf.domains = sel; state.perf.pageNo = 1; renderPerfTable(); $('#pfDomainBtn').classList.toggle('active', sel.size > 0); }, '领域'); });
+$('#pfSearchBtn').addEventListener('click', e => { e.stopPropagation(); openSearchPanel(e.currentTarget, state.perf.search, v => { state.perf.search = v; state.perf.pageNo = 1; renderPerfTable(); $('#pfSearchBtn').classList.toggle('active', !!v); }); });
+
+/* 工具栏 */
+$('#kpBatchCollect').addEventListener('click', () => doBatchCollect('kp'));
+$('#ascBatchCollect').addEventListener('click', () => doBatchCollect('asc'));
+/* 导出下拉（R-037）：「导出」仅勾选后生效，「全部导出」始终可用 */
+function openExportPanel(btn, domain){
+  closePanels();
+  const st = stOf(domain);
+  const n = st.checked.size;
+  const rows = domain === 'kp' ? kpFiltered() : ascFiltered();
+  const p = document.createElement('div');
+  p.className = 'export-menu';
+  p.innerHTML = `<div class="fp-item${n === 0 ? ' disabled' : ''}" data-exp-sel="${domain}">导出<span class="sub">${n === 0 ? '未勾选软件' : '选中 ' + n + ' 条'}</span></div>
+    <div class="fp-item" data-exp-all="${domain}">全部导出<span class="sub">当前筛选 ${rows.length} 条</span></div>`;
+  btn.parentElement.appendChild(p);
+  $('.fp-item[data-exp-sel]', p).addEventListener('click', () => {
+    if (n === 0) return;
+    closePanels();
+    showMessage('success', `已导出 CSV：选中的 ${n} 条数据`);
+  });
+  $('.fp-item[data-exp-all]', p).addEventListener('click', () => {
+    closePanels();
+    showMessage('success', `已导出 CSV：当前筛选条件下共 ${rows.length} 条数据`);
+  });
+}
+$('#kpExportBtn').addEventListener('click', e => { e.stopPropagation(); openExportPanel(e.currentTarget, 'kp'); });
+$('#ascExportBtn').addEventListener('click', e => { e.stopPropagation(); openExportPanel(e.currentTarget, 'asc'); });
+
+/* 对比目标筛选器（R-072）：单选对比机型，两者以 VS. 并列；面板贴着各自的下拉框展开 */
+$('#cmpSel1').addEventListener('click', e => { e.stopPropagation(); batPanel(e.currentTarget, 'target1'); });
+$('#cmpSel2').addEventListener('click', e => { e.stopPropagation(); batPanel(e.currentTarget, 'target2'); });
+function batPanel(anchor, key){
+  closePanels();
+  const p = document.createElement('div');
+  p.className = 'filter-panel';
+  p.innerHTML = PERF_TARGETS.map(t => `<div class="fp-item${t === state.perf[key] ? ' selected' : ''}" data-k="${esc(t)}">${esc(t)}<span class="sub">${esc(PERF_TARGET_SUB[t])}</span></div>`).join('');
+  anchor.style.position = 'relative';
+  anchor.appendChild(p);
+  $$('.fp-item', p).forEach(i => i.addEventListener('click', () => {
+    closePanels(); state.perf[key] = i.dataset.k; renderPerfTable();
+    showToast(`对比目标已切换为 ${i.dataset.k}（${PERF_TARGET_SUB[i.dataset.k]}）`);
+  }));
+}
+/* 基线列排序：降序 → 升序 → 恢复默认 */
+$('#pfSortBase').addEventListener('click', () => pfSortToggle('base'));
+$('#pfSortOpt').addEventListener('click', () => pfSortToggle('opt'));
+
+/* ================= 顶部导航与用户菜单 ================= */
+const navKp = $('#navKp');
+$('#tabKp').addEventListener('click', e => { e.stopPropagation(); navKp.classList.toggle('open'); });
+navKp.addEventListener('mouseenter', () => navKp.classList.add('open'));
+navKp.addEventListener('mouseleave', () => navKp.classList.remove('open'));
+$$('#menuKp button').forEach(b => b.addEventListener('click', () => { goto(b.dataset.goto); navKp.classList.remove('open'); }));
+$('#tabAsc').addEventListener('click', () => goto('ascend'));
+$('#userBtn').addEventListener('click', e => { e.stopPropagation(); $('#appUser').classList.toggle('open'); });
+$$('#userMenu button[data-dlg]').forEach(b => b.addEventListener('click', () => {
+  $('#appUser').classList.remove('open');
+  ({log: openLogDlg, notify: openNotifyDlg, verify: openVerifyDlg, maintainer: openMaintDlg})[b.dataset.dlg]();
+}));
+$('#logoutBtn').addEventListener('click', () => {
+  $('#appUser').classList.remove('open');
+  confirmDlg('退出登录', '确定要退出当前账号吗？', '退出登录', () => showToast('演示环境：已模拟退出登录'));
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#navKp')) navKp.classList.remove('open');
+  if (!e.target.closest('#appUser')) $('#appUser').classList.remove('open');
+});
+
+/* ================= 初始化 ================= */
+$('#cmpHint').dataset.hint = '对比目标为基线比值所参照的对比机型；切换后对应基线列数值与着色即时刷新。';
+renderKpCards(); renderKpTable();
+renderAscCards(); renderAscTable();
+renderPerfCards(); renderPerfTable();
+/* 支持 hash 深链：#kp-compat / #kp-perf / #ascend 直达对应页面 */
+const initialPage = location.hash.slice(1);
+goto(['kp-compat', 'kp-perf', 'ascend'].indexOf(initialPage) >= 0 ? initialPage : 'kp-compat');
+</script>
+</body>
+</html>
