@@ -7,8 +7,8 @@
 <!-- ============================================================
   上游软件支持信息管理系统 · 体验设计 DEMO（单文件自包含）
   形态：单文件 HTML（OpenDesign 设计系统路由 · 设计原型）
-  覆盖：鲲鹏兼容性看板 / 鲲鹏性能看板（新增）/ 昇腾兼容性看板 + 全套弹框
-  需求基准：PRD v1.1（R-001 ~ R-073）
+  覆盖：鲲鹏兼容性看板 / 鲲鹏性能看板（含基线指标弹窗与记录隐藏）/ 昇腾兼容性看板 + 全套弹框
+  需求基准：PRD v1.2（R-001 ~ R-080；新增 R-074 ~ R-080，修订 R-069 / R-071 / R-072）
   说明：所有颜色经 :root 语义 token 引用；数据为硬编码演示数据，零外部依赖。
 ============================================================ -->
 <style>
@@ -377,6 +377,53 @@ tr.sub-row > td{padding:0;background:var(--o-color-fill4);border-bottom:1px soli
 /* ========== 气泡（OPopover 映射） ========== */
 .pop{position:fixed;z-index:320;background:var(--o-color-fill2);box-shadow:var(--o-shadow-2);border-radius:var(--o-radius-s);padding:8px 12px;font-size:var(--o-font_size-tip1);color:var(--o-color-info2);display:none;align-items:center;gap:8px;white-space:nowrap}
 .pop.open{display:flex}
+/* ========== 开箱基线指标弹窗与记录隐藏（R-069/R-071/R-074 ~ R-080） ========== */
+.dlg--baseline{width:1280px;max-width:96vw}
+.dlg--baseline .dlg__head{text-align:left;border-bottom:1px solid var(--o-color-control4);padding-bottom:var(--o-gap-4)}
+.dlg--baseline .dlg__body{padding-top:var(--o-gap-4)}
+.dlg--baseline .dlg__foot{justify-content:space-between;align-items:center;border-top:1px solid var(--o-color-control4);padding-top:var(--o-gap-4)}
+.dlg--baseline .dlg__foot .baseline-summary{padding:0;flex:1}
+.baseline-meta{color:var(--o-color-info3);font-size:var(--o-font_size-tip1);margin-top:var(--o-gap-1)}
+.batch-compare{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:start;gap:var(--o-gap-3);margin-bottom:var(--o-gap-4)}
+.batch-side{min-width:0;position:relative}
+.batch-side__label{display:block;color:var(--o-color-info3);font-size:var(--o-font_size-tip1);margin-bottom:var(--o-gap-1)}
+.batch-select{display:flex;width:100%;min-width:0;height:40px;align-items:center;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.batch-select__text{overflow:hidden;text-overflow:ellipsis}
+.batch-vs{text-align:center;color:var(--o-color-info3);font-weight:600;padding-top:32px}
+.batch-current{display:flex;align-items:center;gap:var(--o-gap-2);margin-top:var(--o-gap-2);font-size:var(--o-font_size-tip1);color:var(--o-color-info3)}
+.batch-current a{color:var(--o-color-link1);font-variant-numeric:tabular-nums}
+.batch-panel{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:240;max-height:320px;overflow:auto;background:var(--o-color-fill2);border-radius:var(--o-radius-s);box-shadow:var(--o-shadow-2);padding:var(--o-gap-1)}
+.batch-panel__group{padding:var(--o-gap-2) var(--o-gap-3) 0;color:var(--o-color-info3);font-size:var(--o-font_size-tip1);font-weight:600}
+.batch-option{display:block;width:100%;padding:var(--o-gap-2) var(--o-gap-3);text-align:left;color:var(--o-color-info2);font-size:var(--o-font_size-tip1);white-space:nowrap}
+.batch-option:hover{background:var(--o-color-fill4)}
+.batch-option.selected{background:var(--o-color-primary1-light);color:var(--o-color-primary3)}
+.batch-option a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.baseline-formula{display:flex;align-items:center;justify-content:space-between;gap:var(--o-gap-4);padding:var(--o-gap-3) var(--o-gap-4);background:var(--o-color-fill4);border-radius:var(--o-radius-s);margin-bottom:var(--o-gap-3);color:var(--o-color-info3);font-size:var(--o-font_size-tip1)}
+.baseline-table-wrap{overflow:auto;border:1px solid var(--o-color-control4);border-radius:var(--o-radius-s)}
+.baseline-table{width:100%;min-width:1160px;border-collapse:collapse;table-layout:fixed}
+.baseline-table th{background:var(--o-color-fill3);padding:var(--o-gap-3) var(--o-gap-2);text-align:left;font-weight:600;color:var(--o-color-info2);white-space:nowrap}
+.baseline-table td{padding:var(--o-gap-3) var(--o-gap-2);border-top:1px solid var(--o-color-control4);vertical-align:top;color:var(--o-color-info2);word-break:break-word}
+.baseline-table tbody tr:hover{background:var(--o-color-fill4)}
+.baseline-table .metric-name{font-variant-numeric:tabular-nums}
+.baseline-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.baseline-filter{display:inline-flex;align-items:center;gap:var(--o-gap-1)}
+.baseline-filter .th-icon{width:24px;height:24px}
+.baseline-summary{display:flex;align-items:baseline;gap:var(--o-gap-4);padding:var(--o-gap-4) 0 0}
+.baseline-summary__label{color:var(--o-color-info3)}
+.baseline-summary__value{font-size:var(--o-font_size-h3);line-height:var(--o-line_height-h3);font-weight:600;color:var(--o-color-primary3);font-variant-numeric:tabular-nums}
+.baseline-summary__count{color:var(--o-color-info3);font-size:var(--o-font_size-tip1)}
+.baseline-empty{text-align:center;color:var(--o-color-info3);padding:var(--o-gap-6)!important}
+.num[data-base-detail]{text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.num[data-base-detail]:hover{color:var(--o-color-primary3);text-decoration-thickness:2px}
+.baseline-select-all{display:inline-flex;align-items:center;gap:var(--o-gap-1)}
+.baseline-select-all__scope{width:24px;height:24px;color:var(--o-color-info3);border-radius:var(--o-radius-s)}
+.baseline-select-all__scope:hover{background:var(--o-color-control4);color:var(--o-color-info1)}
+.record-hidden{opacity:.62}
+.record-hidden:hover{opacity:1}
+.visibility-section{border-top:1px solid var(--o-color-control4);margin-top:var(--o-gap-4);padding-top:var(--o-gap-4)}
+.visibility-section__title{font-weight:600;margin-bottom:var(--o-gap-2)}
+.visibility-control{display:flex;align-items:center;gap:var(--o-gap-3);flex-wrap:wrap}
+.demo-role-divider{border-top:1px solid var(--o-color-control4);margin:var(--o-gap-1) 0}
 /* ========== 工具类 ========== */
 .muted{color:var(--o-color-info3)}
 .small{font-size:var(--o-font_size-tip1);line-height:var(--o-line_height-tip1)}
@@ -420,6 +467,9 @@ tr.sub-row > td{padding:0;background:var(--o-color-fill4);border-bottom:1px soli
         <button data-dlg="verify">校验结果</button>
         <button data-dlg="maintainer">维护者管理</button>
         <button id="logoutBtn">退出登录</button>
+        <!-- 仅用于 DEMO 验收 R-080 的管理员/普通用户可见性，不属于正式系统导航 -->
+        <div class="demo-role-divider"></div>
+        <button id="rolePreviewBtn">切换为普通用户预览</button>
       </div>
     </div>
   </div>
@@ -757,6 +807,7 @@ const PERF_ROWS = [
 ];
 PERF_ROWS.forEach((r, i) => {
   r.id = 'pf-' + i;
+  r.hidden = false;
   r.date = ['2026/11/28','2026/11/27','2026/11/30','2026/11/26','2026/11/25','2026/11/29','2026/11/24','2026/11/23','2026/11/28','2026/11/26','2026/11/22','2026/11/30','2026/11/25','2026/11/27'][i];
 });
 /* 基线取值：Kunpeng_950 为基准机型（取表内原始比值），其余机型按确定性系数缩放；个别机型缺数据时显示 - */
@@ -766,6 +817,52 @@ function pfVal(r, kind, t){
   const f = 0.92 + rand(r.id + t + kind) * 0.2;
   return Math.round(r[kind].b1 * f * 100) / 100;
 }
+
+/* —— 开箱基线弹窗演示数据（R-074 ~ R-079）：两个芯片各有独立批次，流水线号为 11 位 —— */
+const PIPELINE_BATCHES = {
+  Kunpeng_950: [
+    {time:'2026年12月03日 10:20', id:'43309743549'},
+    {time:'2026年11月28日 16:40', id:'43309743548'},
+    {time:'2026年11月20日 09:15', id:'43309743547'}
+  ],
+  amd_9654: [
+    {time:'2026年12月03日 10:18', id:'51220261203'},
+    {time:'2026年11月28日 16:32', id:'51220261128'},
+    {time:'2026年11月20日 09:08', id:'51220261120'}
+  ]
+};
+function batchLabel(chip, batch){ return `${batch.time}_${chip}_#${batch.id}`; }
+function batchUrl(batch){ return `https://example.com/pipelines/${batch.id}`; }
+const METRIC_GROUPS = ['binary payload','vector add','memory copy','network'];
+const METRIC_TYPES = [
+  {name:'QPS',unit:'ops/s',direction:'越高越好',left:90593.28},
+  {name:'latencyAvg',unit:'us',direction:'越低越好',left:5613.91},
+  {name:'latencyP99',unit:'us',direction:'越低越好',left:7794},
+  {name:'Throughput',unit:'MB/s',direction:'越高越好',left:88.47},
+  {name:'Client CPU (%)',unit:'%',direction:'越高越好',left:143.53},
+  {name:'Success Rate',unit:'%',direction:'越高越好',left:100}
+];
+const METRIC_ROWS = Array.from({length:100}, (_, i) => {
+  const group = METRIC_GROUPS[Math.floor(i / 25)];
+  const type = METRIC_TYPES[i % METRIC_TYPES.length];
+  const qd = i % 2 ? 25 : 10;
+  return {
+    id:`metric-${i}`,
+    name:`${group} / payload=1024B / cpu=1 / io=1 / connections=50 / qd=${qd} / ${type.name}`,
+    group, unit:type.unit, direction:type.direction, left:type.left + i * 3.17
+  };
+});
+function metricValues(metric, leftBatch, rightBatch){
+  if (metric.id === 'metric-97') return {left:0,right:1.2,ratio:null};
+  if (metric.id === 'metric-98') return {left:null,right:1.2,ratio:null};
+  if (metric.id === 'metric-99') return {left:1.2,right:null,ratio:null};
+  const lf = 0.94 + rand(metric.id + leftBatch.id + 'left') * 0.12;
+  const rf = 0.90 + rand(metric.id + rightBatch.id + 'right') * 0.2;
+  const left = Math.round(metric.left * lf * 100) / 100;
+  const right = Math.round(metric.left * rf * 100) / 100;
+  return {left,right,ratio:left === 0 ? null : right / left};
+}
+function formatMetricValue(v){ return v === null || v === undefined ? '--' : v.toLocaleString('zh-CN',{maximumFractionDigits:2}); }
 
 /* —— 操作日志 / 通知历史 / 维护者 / 校验结果（取材自现有系统截图） —— */
 const LOG_ROWS = [
@@ -921,7 +1018,8 @@ const state = {
   page: 'kp-compat',
   kp:  { search:'', gradeSel:new Set(), checked:new Set(), expanded:new Set(), catsOpen:new Set(), pageNo:1, pageSize:20, collecting:new Set(), loadedVer:{} },
   asc: { search:'', statusSel:'', gradeSel:new Set(), targetSel:new Set(), checked:new Set(), expanded:new Set(), catsOpen:new Set(), pageNo:1, pageSize:20, collecting:new Set(), loadedVer:{} },
-  perf:{ core:'全部', domains:new Set(), search:'', target1:'Kunpeng_950', target2:'amd_9654', sort:{key:null, dir:null}, pageNo:1, pageSize:10 }
+  perf:{ core:'全部', domains:new Set(), search:'', target1:'Kunpeng_950', target2:'amd_9654', sort:{key:null, dir:null}, pageNo:1, pageSize:10, role:'admin' },
+  baseline:null
 };
 const checkCache = {};
 
@@ -1219,23 +1317,26 @@ function togglePfCore(label){
 function pfFiltered(){
   const st = state.perf;
   return PERF_ROWS.filter(r =>
+    (st.role === 'admin' || !r.hidden) &&
     (st.core === '全部' || r.core === st.core) &&
     (st.domains.size === 0 || st.domains.has(r.domain)) &&
     (!st.search || r.name.toLowerCase().includes(st.search.toLowerCase())));
 }
-function numCell(v){
+function numCell(v, r, kind){
   if (v === null || v === undefined) return `<span class="num-empty">-</span>`;
   const cls = v >= 1 ? 'num-pos' : 'num-neg';
-  return `<span class="num ${cls}">${v.toFixed(2)}</span>`;
+  const text = v.toFixed(2);
+  if (kind === 'base') return `<button class="num ${cls}" data-base-detail="${r.id}" aria-label="查看 ${esc(r.name)} 的开箱基线指标平均表" title="查看指标明细">${text}</button>`;
+  return `<span class="num ${cls}">${text}</span>`;
 }
 function renderPerfTable(){
   const st = state.perf;
   let rows = pfFiltered();
   /* 基线列排序：点击列头 降序 → 升序 → 恢复默认；空值恒排末尾 */
   if (st.sort.key){
-    const k = st.sort.key, t = k === 'base' ? st.target1 : st.target2, dir = st.sort.dir;
+    const k = st.sort.key, dir = st.sort.dir;
     rows = rows.slice().sort((a, b) => {
-      const va = pfVal(a, k, t), vb = pfVal(b, k, t);
+      const va = a[k].b1, vb = b[k].b1;
       if (va === null && vb === null) return 0;
       if (va === null) return 1;
       if (vb === null) return -1;
@@ -1247,17 +1348,17 @@ function renderPerfTable(){
   const pageRows = rows.slice((st.pageNo - 1) * st.pageSize, st.pageNo * st.pageSize);
   let html = '';
   pageRows.forEach(r => {
-    html += `<tr data-id="${r.id}">
+    html += `<tr data-id="${r.id}" class="${r.hidden ? 'record-hidden' : ''}">
       <td>${r.core}</td>
       <td>${esc(r.domain)}</td>
-      <td>${esc(r.name)}</td>
+      <td><span class="flex">${esc(r.name)}${r.hidden ? '<span class="tag tag--neutral">已隐藏</span>' : ''}</span></td>
       <td class="num">${esc(r.ver)}</td>
       <td>${esc(r.spec)}</td>
       <td>${esc(r.bench)}</td>
-      <td>${numCell(pfVal(r, 'base', st.target1))}</td>
-      <td>${numCell(pfVal(r, 'opt', st.target2))}</td>
+      <td>${numCell(r.base.b1, r, 'base')}</td>
+      <td>${numCell(r.opt.b1, r, 'opt')}</td>
       <td>${r.date}</td>
-      <td class="col-op"><a class="olink" data-pfedit="${r.id}" href="javascript:void(0)">编辑</a></td>
+      <td class="col-op">${st.role === 'admin' ? `<a class="olink" data-pfedit="${r.id}" href="javascript:void(0)">编辑</a>` : '<span class="muted">--</span>'}</td>
     </tr>`;
   });
   $('#pfTbody').innerHTML = html || `<tr><td colspan="10" style="text-align:center;padding:40px 0" class="muted">暂无匹配数据</td></tr>`;
@@ -1277,9 +1378,9 @@ function pfSortToggle(key){
 }
 
 /* ================= 表头筛选面板 ================= */
-function closePanels(){ $$('.filter-panel,.search-panel,.ver-dropdown,.export-menu,.dp-panel').forEach(p => p.remove()); }
+function closePanels(){ $$('.filter-panel,.search-panel,.ver-dropdown,.export-menu,.dp-panel,.batch-panel').forEach(p => p.remove()); }
 document.addEventListener('click', e => {
-  if (!e.target.closest('.filter-panel,.search-panel,.ver-dropdown,.export-menu,.dp-panel,.th-icon,.o-select,.ver-more,.compare-bar,.dp-wrap')) closePanels();
+  if (!e.target.closest('.filter-panel,.search-panel,.ver-dropdown,.export-menu,.dp-panel,.batch-panel,.th-icon,.o-select,.ver-more,.compare-bar,.dp-wrap')) closePanels();
 });
 function panelAt(anchor, html){
   closePanels();
@@ -1374,7 +1475,7 @@ function dlgShell(title, body, foot){
   return `<div class="dlg__head"><div class="dlg__title">${title}</div><button class="dlg__close" data-close aria-label="关闭">${ICON_CLOSE}</button></div><div class="dlg__body">${body}</div>${foot ? `<div class="dlg__foot">${foot}</div>` : ''}`;
 }
 function openDlg(html, cls){ $('#dlgBox').className = 'dlg ' + (cls || ''); $('#dlgBox').innerHTML = html; $('#dlgMask').classList.add('open'); }
-function closeDlg(){ $('#dlgMask').classList.remove('open'); }
+function closeDlg(){ closePanels(); $('#dlgMask').classList.remove('open'); state.baseline = null; }
 $('#dlgMask').addEventListener('click', e => { if (e.target === e.currentTarget) closeDlg(); });
 $('#dlgBox').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeDlg(); });
 function confirmDlg(title, text, okLabel, onOk){
@@ -1683,21 +1784,146 @@ function bindMaint(){
 
 /* ================= 性能看板编辑弹框（R-071） ================= */
 function openPerfEdit(r){
+  if (state.perf.role !== 'admin'){ showToast('仅管理员可编辑性能看板记录'); return; }
   const ro = (k, v) => `<div class="ro-field"><span class="k">${k}</span><span>${esc(v)}</span></div>`;
-  const b = pfVal(r, 'base', state.perf.target1), o = pfVal(r, 'opt', state.perf.target2);
-  const body = `${ro('领域', r.domain)}${ro('开源软件名称', r.name)}${ro('版本号', r.ver)}${ro('测试规格', r.spec)}${ro('BenchMark', r.bench)}${ro(`开箱基线 Base（vs ${state.perf.target1}）`, b === null ? '-' : b.toFixed(2))}${ro(`开箱基线 Optimized（vs ${state.perf.target2}）`, o === null ? '-' : o.toFixed(2))}${ro('检测时间', r.date)}
+  const b = r.base.b1, o = r.opt.b1;
+  const body = `${ro('领域', r.domain)}${ro('开源软件名称', r.name)}${ro('版本号', r.ver)}${ro('测试规格', r.spec)}${ro('BenchMark', r.bench)}${ro('开箱基线 Base', b === null ? '-' : b.toFixed(2))}${ro('开箱基线 Optimized', o === null ? '-' : o.toFixed(2))}${ro('检测时间', r.date)}
     <div class="flex" style="gap:16px;margin:14px 0 4px"><span style="color:var(--o-color-info2)">核心</span>
     <label class="radio"><input type="radio" name="pf-core" value="核心" ${r.core === '核心' ? 'checked' : ''}>核心</label>
     <label class="radio"><input type="radio" name="pf-core" value="非核心" ${r.core === '非核心' ? 'checked' : ''}>非核心</label>
-    <span class="muted small">仅「核心」字段可更改，其余字段只读</span></div>`;
+    <span class="muted small">软件资料仅「核心」可更改，其余字段只读</span></div>
+    <div class="visibility-section"><div class="visibility-section__title">记录可见性（管理员）</div>
+      <div class="visibility-control"><label class="radio"><input type="radio" name="pf-visible" value="visible" ${!r.hidden ? 'checked' : ''}>正常显示</label>
+      <label class="radio"><input type="radio" name="pf-visible" value="hidden" ${r.hidden ? 'checked' : ''}>隐藏记录</label>
+      <span class="muted small">隐藏后普通用户不可见，管理员仍可在列表中恢复</span></div>
+    </div>`;
   openDlg(dlgShell('性能编辑', body, `<button class="btn btn--solid" id="pfSave">保存</button><button class="btn btn--outline" data-close>取消</button>`), '');
   $('#pfSave').addEventListener('click', () => {
     const sel = $('input[name="pf-core"]:checked', $('#dlgBox'));
+    const visibility = $('input[name="pf-visible"]:checked', $('#dlgBox'));
+    const wasHidden = r.hidden;
     r.core = sel ? sel.value : r.core;
+    r.hidden = visibility ? visibility.value === 'hidden' : r.hidden;
     closeDlg(); renderPerfTable();
-    showMessage('success', `${r.name} 已标记为「${r.core}」`);
+    showMessage('success', r.hidden !== wasHidden ? `${r.name} 已${r.hidden ? '隐藏；普通用户不可见' : '恢复显示；普通用户可重新查看'}` : `${r.name} 已标记为「${r.core}」`);
   });
 }
+/* ================= 开箱基线指标平均表（R-074 ~ R-079） ================= */
+function latestBatch(chip){ return PIPELINE_BATCHES[chip][0]; }
+function selectedBatch(side){
+  const b = state.baseline;
+  return PIPELINE_BATCHES[b[side + 'Chip']].find(x => x.id === b[side + 'Batch']) || latestBatch(b[side + 'Chip']);
+}
+function baselineFiltered(){
+  const b = state.baseline;
+  return METRIC_ROWS.filter(m => (!b.search || m.name.toLowerCase().includes(b.search.toLowerCase())) && (b.groups.size === 0 || b.groups.has(m.group)));
+}
+function baselineAverage(){
+  const b = state.baseline;
+  const values = baselineFiltered().filter(m => b.checked.has(m.id)).map(m => metricValues(m, selectedBatch('left'), selectedBatch('right')).ratio).filter(v => v !== null && Number.isFinite(v));
+  return {value:values.length ? values.reduce((a, n) => a + n, 0) / values.length : null, valid:values.length};
+}
+function baselineBody(){
+  const b = state.baseline;
+  const left = selectedBatch('left'), right = selectedBatch('right');
+  const filtered = baselineFiltered();
+  const pages = Math.max(1, Math.ceil(filtered.length / 50));
+  b.pageNo = Math.min(b.pageNo, pages);
+  const rows = filtered.slice((b.pageNo - 1) * 50, b.pageNo * 50);
+  const selectedCount = filtered.filter(m => b.checked.has(m.id)).length;
+  const sideHtml = side => {
+    const chip = b[side + 'Chip'], batch = selectedBatch(side);
+    return `<div class="batch-side"><span class="batch-side__label">${side === 'left' ? '左侧（除数）' : '右侧（被除数）'}</span>
+      <button class="o-select batch-select" id="${side}BatchBtn" aria-label="选择${side === 'left' ? '左侧' : '右侧'}芯片与流水线批次"><span class="batch-select__text">${esc(batchLabel(chip, batch))}</span></button>
+      <div class="batch-current">当前流水线 <a href="${batchUrl(batch)}" target="_blank" rel="noopener noreferrer" data-pipeline="${batch.id}">#${batch.id}</a></div></div>`;
+  };
+  const rowsHtml = rows.map(m => {
+    const v = metricValues(m, left, right);
+    return `<tr><td class="col-check"><input type="checkbox" class="ck metric-check" data-metric="${m.id}" ${b.checked.has(m.id) ? 'checked' : ''} aria-label="选择指标 ${esc(m.name)}"></td>
+      <td class="metric-name">${esc(m.name)}</td><td>${esc(m.group)}</td><td>${esc(m.unit)}</td><td>${esc(m.direction)}</td>
+      <td class="num">${formatMetricValue(v.left)}</td><td class="num">${formatMetricValue(v.right)}</td><td class="num">${v.ratio === null ? '--' : v.ratio.toFixed(4)}</td></tr>`;
+  }).join('');
+  let pageButtons = `<button class="pg-btn" data-baseline-page="${b.pageNo - 1}" ${b.pageNo <= 1 ? 'disabled' : ''} aria-label="上一页">‹</button>`;
+  for (let p = 1; p <= pages; p++) pageButtons += `<button class="pg-btn${p === b.pageNo ? ' current' : ''}" data-baseline-page="${p}">${p}</button>`;
+  pageButtons += `<button class="pg-btn" data-baseline-page="${b.pageNo + 1}" ${b.pageNo >= pages ? 'disabled' : ''} aria-label="下一页">›</button>`;
+  return `<div class="batch-compare">${sideHtml('left')}<div class="batch-vs">VS.</div>${sideHtml('right')}</div>
+    <div class="baseline-formula"><span>比值 = ${esc(b.rightChip)} ÷ ${esc(b.leftChip)}；左侧为 0 或任一侧缺失时不参与平均</span><span>当前筛选 ${filtered.length} 条，已勾选 ${selectedCount} 条</span></div>
+    <div class="baseline-table-wrap"><table class="baseline-table"><colgroup><col style="width:44px"><col style="width:42%"><col style="width:10%"><col style="width:7%"><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:8%"></colgroup>
+      <thead><tr><th class="col-check"><span class="baseline-select-all"><input type="checkbox" class="ck" id="metricCheckAll" aria-label="本页全选" title="本页全选"><button class="baseline-select-all__scope" id="metricScopeBtn" aria-label="选择全选范围" title="选择全选范围">▾</button></span></th>
+      <th><span class="th-sort baseline-filter">指标 <span class="th-icon${b.search ? ' active' : ''}" id="metricSearchBtn" role="button" tabindex="0" aria-label="搜索指标">${ICON_SEARCH}</span></span></th>
+      <th><span class="th-sort baseline-filter">指标组 <span class="th-icon${b.groups.size ? ' active' : ''}" id="metricGroupBtn" role="button" tabindex="0" aria-label="筛选指标组">${ICON_FUNNEL}</span></span></th>
+      <th>单位</th><th>方向</th><th class="num">${esc(b.leftChip)}</th><th class="num">${esc(b.rightChip)}</th><th class="num">比值</th></tr></thead>
+      <tbody>${rowsHtml || '<tr><td colspan="8" class="baseline-empty">暂无匹配指标，请调整搜索或筛选条件</td></tr>'}</tbody></table></div>
+    <div class="pagination"><span class="pg-total">共 ${filtered.length} 条</span><span class="muted">50条/页</span>${pageButtons}<span class="pg-jump">第 ${b.pageNo} / ${pages} 页</span></div>`;
+}
+function baselineFooter(){
+  const avg = baselineAverage();
+  return `<div class="baseline-summary"><span class="baseline-summary__label">Base 基线</span><strong class="baseline-summary__value" id="baselineAverage">${avg.value === null ? '--' : avg.value.toFixed(4)}</strong><span class="baseline-summary__count">按当前筛选结果中 ${avg.valid} 条有效已选指标计算，跨全部页面</span></div><button class="btn btn--outline" data-close>关闭</button>`;
+}
+function renderBaseline(){
+  const box = $('#dlgBox');
+  $('.dlg__body', box).innerHTML = baselineBody();
+  $('.dlg__foot', box).innerHTML = baselineFooter();
+  const all = $('#metricCheckAll', box);
+  const filtered = baselineFiltered();
+  const pageRows = filtered.slice((state.baseline.pageNo - 1) * 50, state.baseline.pageNo * 50);
+  const pageSelectedCount = pageRows.filter(m => state.baseline.checked.has(m.id)).length;
+  all.checked = pageRows.length > 0 && pageSelectedCount === pageRows.length;
+  all.indeterminate = pageSelectedCount > 0 && pageSelectedCount < pageRows.length;
+  all.addEventListener('change', () => {
+    pageRows.forEach(m => all.checked ? state.baseline.checked.add(m.id) : state.baseline.checked.delete(m.id));
+    renderBaseline();
+  });
+  $('#metricScopeBtn', box).addEventListener('click', e => {
+    e.stopPropagation();
+    const panel = panelAt(e.currentTarget, `<div class="fp-item" data-select-scope="page-all">本页全选</div><div class="fp-item" data-select-scope="page-none">清空本页</div><div class="fp-item" data-select-scope="filter-all">所有页面全选</div><div class="fp-item" data-select-scope="filter-none">清空所有页面</div>`);
+    $$('[data-select-scope]', panel).forEach(item => item.addEventListener('click', () => {
+      const targets = item.dataset.selectScope.indexOf('page-') === 0 ? pageRows : filtered;
+      const checked = item.dataset.selectScope.endsWith('-all');
+      targets.forEach(m => checked ? state.baseline.checked.add(m.id) : state.baseline.checked.delete(m.id));
+      closePanels(); renderBaseline();
+    }));
+  });
+  $$('.metric-check', box).forEach(ck => ck.addEventListener('change', () => {
+    ck.checked ? state.baseline.checked.add(ck.dataset.metric) : state.baseline.checked.delete(ck.dataset.metric);
+    renderBaseline();
+  }));
+  $('#leftBatchBtn', box).addEventListener('click', e => { e.stopPropagation(); openBatchPanel(e.currentTarget, 'left'); });
+  $('#rightBatchBtn', box).addEventListener('click', e => { e.stopPropagation(); openBatchPanel(e.currentTarget, 'right'); });
+  $('#metricSearchBtn', box).addEventListener('click', e => {
+    e.stopPropagation();
+    openSearchPanel(e.currentTarget, state.baseline.search, v => { state.baseline.search = v; state.baseline.pageNo = 1; renderBaseline(); });
+  });
+  $('#metricGroupBtn', box).addEventListener('click', e => {
+    e.stopPropagation();
+    openMultiPanel(e.currentTarget, '指标组', METRIC_GROUPS, state.baseline.groups, sel => { state.baseline.groups = sel; state.baseline.pageNo = 1; renderBaseline(); }, '指标组');
+  });
+}
+function openBatchPanel(anchor, side){
+  closePanels();
+  const panel = document.createElement('div');
+  panel.className = 'batch-panel';
+  panel.innerHTML = PERF_TARGETS.map(chip => `<div class="batch-panel__group">${esc(chip)}</div>${PIPELINE_BATCHES[chip].map(batch => `<div class="batch-option${state.baseline[side + 'Batch'] === batch.id && state.baseline[side + 'Chip'] === chip ? ' selected' : ''}" role="button" tabindex="0" data-batch-pick="${side}" data-chip="${chip}" data-batch="${batch.id}">${esc(batch.time)} · ${esc(chip)} · <a href="${batchUrl(batch)}" target="_blank" rel="noopener noreferrer" data-pipeline="${batch.id}">#${batch.id}</a></div>`).join('')}`).join('');
+  anchor.parentElement.appendChild(panel);
+  $$('[data-batch-pick]', panel).forEach(item => item.addEventListener('click', e => {
+    if (e.target.closest('[data-pipeline]')) return;
+    state.baseline[side + 'Chip'] = item.dataset.chip;
+    state.baseline[side + 'Batch'] = item.dataset.batch;
+    state.baseline.pageNo = 1;
+    closePanels(); renderBaseline();
+  }));
+}
+function openBaselineDlg(r){
+  if (state.perf.role !== 'admin' && r.hidden){ showToast('该记录已隐藏，普通用户不可查看基线详情'); return; }
+  state.baseline = {
+    rowId:r.id, leftChip:state.perf.target1, rightChip:state.perf.target2,
+    leftBatch:latestBatch(state.perf.target1).id, rightBatch:latestBatch(state.perf.target2).id,
+    checked:new Set(METRIC_ROWS.map(m => m.id)), search:'', groups:new Set(), pageNo:1
+  };
+  openDlg(dlgShell(`开箱基线指标平均表 · ${esc(r.name)}<div class="baseline-meta">${esc(r.domain)} · 版本 ${esc(r.ver)} · ${esc(r.bench)}</div>`, '<div id="baselineContent"></div>', '<button class="btn btn--outline" data-close>关闭</button>'), 'dlg--baseline');
+  renderBaseline();
+}
+
 /* ================= 页面切换（R-002 / R-062） ================= */
 function goto(page){
   state.page = page;
@@ -1720,6 +1946,11 @@ function renderTable(domain){ domain === 'kp' ? renderKpTable() : renderAscTable
 
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('[data-pipeline]')){ e.stopPropagation(); return; }
+  const baseDetail = t.closest('[data-base-detail]');
+  if (baseDetail){ openBaselineDlg(PERF_ROWS.find(r => r.id === baseDetail.dataset.baseDetail)); return; }
+  const baselinePage = t.closest('[data-baseline-page]');
+  if (baselinePage && !baselinePage.disabled && state.baseline){ state.baseline.pageNo = +baselinePage.dataset.baselinePage; renderBaseline(); return; }
   const collect = t.closest('[data-collect]');
   if (collect){ const r = rowById(collect.dataset.collect); doCollect(r, domainOf(r.id)); return; }
   const edit = t.closest('[data-edit]');
@@ -1892,7 +2123,7 @@ function batPanel(anchor, key){
   anchor.style.position = 'relative';
   anchor.appendChild(p);
   $$('.fp-item', p).forEach(i => i.addEventListener('click', () => {
-    closePanels(); state.perf[key] = i.dataset.k; renderPerfTable();
+    p.remove(); state.perf[key] = i.dataset.k; renderPerfTable();
     showToast(`对比目标已切换为 ${i.dataset.k}（${PERF_TARGET_SUB[i.dataset.k]}）`);
   }));
 }
@@ -1916,13 +2147,21 @@ $('#logoutBtn').addEventListener('click', () => {
   $('#appUser').classList.remove('open');
   confirmDlg('退出登录', '确定要退出当前账号吗？', '退出登录', () => showToast('演示环境：已模拟退出登录'));
 });
+$('#rolePreviewBtn').addEventListener('click', () => {
+  state.perf.role = state.perf.role === 'admin' ? 'user' : 'admin';
+  $('#appUser').classList.remove('open');
+  $('#rolePreviewBtn').textContent = state.perf.role === 'admin' ? '切换为普通用户预览' : '返回管理员视角';
+  renderPerfTable();
+  goto('kp-perf');
+  showToast(state.perf.role === 'admin' ? '当前为管理员视角：可查看并恢复隐藏记录' : '当前为普通用户预览：隐藏记录不可见');
+});
 document.addEventListener('click', e => {
   if (!e.target.closest('#navKp')) navKp.classList.remove('open');
   if (!e.target.closest('#appUser')) $('#appUser').classList.remove('open');
 });
 
 /* ================= 初始化 ================= */
-$('#cmpHint').dataset.hint = '对比目标为基线比值所参照的对比机型；切换后对应基线列数值与着色即时刷新。';
+$('#cmpHint').dataset.hint = '选择基线详情默认对比的两种芯片；打开 Base 详情后可继续选择各自的流水线批次。';
 renderKpCards(); renderKpTable();
 renderAscCards(); renderAscTable();
 renderPerfCards(); renderPerfTable();
