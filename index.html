@@ -8,7 +8,7 @@
   上游软件支持信息管理系统 · 体验设计 DEMO（单文件自包含）
   形态：单文件 HTML（OpenDesign 设计系统路由 · 设计原型）
   覆盖：鲲鹏兼容性看板 / 鲲鹏性能看板（含基线指标弹窗与记录隐藏）/ 昇腾兼容性看板 + 全套弹框
-  需求基准：PRD v1.2（R-001 ~ R-080；新增 R-074 ~ R-080，修订 R-069 / R-071 / R-072）
+  需求基准：PRD v1.3（R-001 ~ R-081；新增 R-074 ~ R-081，修订 R-069 / R-071 / R-072）
   说明：所有颜色经 :root 语义 token 引用；数据为硬编码演示数据，零外部依赖。
 ============================================================ -->
 <style>
@@ -1808,7 +1808,7 @@ function openPerfEdit(r){
     showMessage('success', r.hidden !== wasHidden ? `${r.name} 已${r.hidden ? '隐藏；普通用户不可见' : '恢复显示；普通用户可重新查看'}` : `${r.name} 已标记为「${r.core}」`);
   });
 }
-/* ================= 开箱基线指标平均表（R-074 ~ R-079） ================= */
+/* ================= 开箱基线指标平均表（R-074 ~ R-079、R-081） ================= */
 function latestBatch(chip){ return PIPELINE_BATCHES[chip][0]; }
 function selectedBatch(side){
   const b = state.baseline;
@@ -1858,12 +1858,23 @@ function baselineBody(){
 }
 function baselineFooter(){
   const avg = baselineAverage();
-  return `<div class="baseline-summary"><span class="baseline-summary__label">Base 基线</span><strong class="baseline-summary__value" id="baselineAverage">${avg.value === null ? '--' : avg.value.toFixed(4)}</strong><span class="baseline-summary__count">按当前筛选结果中 ${avg.valid} 条有效已选指标计算，跨全部页面</span></div><button class="btn btn--outline" data-close>关闭</button>`;
+  const disabled = avg.value === null;
+  return `<div class="baseline-summary"><span class="baseline-summary__label">Base 基线</span><strong class="baseline-summary__value" id="baselineAverage">${disabled ? '--' : avg.value.toFixed(4)}</strong><span class="baseline-summary__count">按当前筛选结果中 ${avg.valid} 条有效已选指标计算，跨全部页面</span></div><div class="flex"><button class="btn btn--outline" data-close>取消</button><button class="btn btn--solid" id="baselineConfirm" ${disabled ? 'disabled title="至少选择一条有效指标"' : ''}>确认</button></div>`;
 }
 function renderBaseline(){
   const box = $('#dlgBox');
   $('.dlg__body', box).innerHTML = baselineBody();
   $('.dlg__foot', box).innerHTML = baselineFooter();
+  $('#baselineConfirm', box).addEventListener('click', () => {
+    const avg = baselineAverage();
+    if (avg.value === null) return;
+    const row = PERF_ROWS.find(r => r.id === state.baseline.rowId);
+    if (!row) return;
+    row.base.b1 = avg.value;
+    closeDlg();
+    renderPerfTable();
+    showMessage('success', `${row.name} 的 Base 基线已更新为 ${avg.value.toFixed(4)}`);
+  });
   const all = $('#metricCheckAll', box);
   const filtered = baselineFiltered();
   const pageRows = filtered.slice((state.baseline.pageNo - 1) * 50, state.baseline.pageNo * 50);
@@ -1920,7 +1931,7 @@ function openBaselineDlg(r){
     leftBatch:latestBatch(state.perf.target1).id, rightBatch:latestBatch(state.perf.target2).id,
     checked:new Set(METRIC_ROWS.map(m => m.id)), search:'', groups:new Set(), pageNo:1
   };
-  openDlg(dlgShell(`开箱基线指标平均表 · ${esc(r.name)}<div class="baseline-meta">${esc(r.domain)} · 版本 ${esc(r.ver)} · ${esc(r.bench)}</div>`, '<div id="baselineContent"></div>', '<button class="btn btn--outline" data-close>关闭</button>'), 'dlg--baseline');
+  openDlg(dlgShell(`开箱基线指标平均表 · ${esc(r.name)}<div class="baseline-meta">${esc(r.domain)} · 版本 ${esc(r.ver)} · ${esc(r.bench)}</div>`, '<div id="baselineContent"></div>', '<button class="btn btn--outline" data-close>取消</button><button class="btn btn--solid" id="baselineConfirm">确认</button>'), 'dlg--baseline');
   renderBaseline();
 }
 
